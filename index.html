@@ -402,7 +402,11 @@ const CONFIG = {
   //     { label: 'TikTok', sub: '@username', action: 'open', value: 'https://tiktok.com/@username',
   //       icon: 'link', brand: 'linear-gradient(145deg,#25f4ee,#fe2c55)', glow: 'rgba(254,44,85,.5)' },
   links: [
-    { label: 'Discord',   sub: '@username',           action: 'copy', value: 'username',                       icon: 'discord',
+    // discordLive: true → label, sub dan ikon di bawah cuma fallback, dipakai
+    // kalau Discord API-nya gagal diakses (CORS/offline/invite expired).
+    // Kalau berhasil, otomatis diganti nama server asli, icon server, dan jumlah member.
+    { label: 'Discord Server', sub: 'Gabung sekarang', action: 'open', value: 'https://discord.gg/SRGnQwPpb', icon: 'discord',
+      discordLive: true,
       brand: 'linear-gradient(145deg,#6d79ff,#4752c4)', glow: 'rgba(88,101,242,.6)' },
     { label: 'GitHub',    sub: 'github.com/username', action: 'open', value: 'https://github.com/username',    icon: 'github',
       brand: 'linear-gradient(145deg,#343b45,#0d1117)', glow: 'rgba(255,255,255,.3)' },
@@ -634,6 +638,42 @@ function onLink(e, a, l) {
   }, 380);
 }
 
+function setIcoImage(ico, src) {
+  const im = new Image(); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
+  im.onload = () => { ico.innerHTML = ''; ico.append(im); ico.classList.add('has-img'); };
+  im.src = src;
+}
+
+// Ambil nama server, icon dan jumlah member asli dari link invite Discord-nya.
+// Kalau gagal (offline / CORS / invite expired) label & sub tetap pakai fallback dari CONFIG.
+async function liveDiscord(l, txt, ico) {
+  const code = l.value.split('/').filter(Boolean).pop();
+  if (!code) return;
+  try {
+    const r = await fetch(`https://discord.com/api/v9/invites/${code}?with_counts=true&with_expiration=true`);
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    const guild = data.guild;
+    if (guild?.name) txt.querySelector('b').textContent = guild.name;
+
+    const total = data.approximate_member_count;
+    const online = data.approximate_presence_count;
+    if (typeof total === 'number') {
+      const fmt = n => n.toLocaleString('id-ID');
+      txt.querySelector('small').textContent = typeof online === 'number'
+        ? `${fmt(online)} online · ${fmt(total)} member`
+        : `${fmt(total)} member`;
+    }
+
+    if (guild?.icon) {
+      const ext = guild.icon.startsWith('a_') ? 'gif' : 'png';
+      setIcoImage(ico, `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.${ext}?size=128`);
+    }
+  } catch (err) {
+    console.warn('Gagal ambil info server Discord:', err);
+  }
+}
+
 (function renderLinks() {
   const ul = $('#links');
   CONFIG.links.forEach((l, i) => {
@@ -645,16 +685,14 @@ function onLink(e, a, l) {
     a.setAttribute('aria-label', open ? `Buka ${l.label}` : `Salin ${l.label}`);
 
     const ico = mk('span', 'ico'); ico.style.background = l.brand || 'rgba(255,255,255,.15)'; ico.innerHTML = ICON[l.icon] || ICON.link;
-    if (l.img) {
-      const im = new Image(); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
-      im.onload = () => { ico.innerHTML = ''; ico.append(im); ico.classList.add('has-img'); };
-      im.src = l.img;
-    }
+    if (l.img) setIcoImage(ico, l.img);
     const txt = mk('span', 'txt'); txt.append(mk('b', null, l.label), mk('small', null, l.sub || ''));
     const go  = mk('span', 'go');  go.innerHTML = open ? ICON.arrow : ICON.copy;
     a.append(ico, txt, go);
     a.addEventListener('click', e => onLink(e, a, l));
     li.append(a); ul.append(li);
+
+    if (l.discordLive) liveDiscord(l, txt, ico);
   });
   const foot = $('#foot');
   foot.style.setProperty('--i', CONFIG.links.length + 1);
