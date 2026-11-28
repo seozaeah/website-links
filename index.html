@@ -187,6 +187,8 @@ a{color:inherit;text-decoration:none}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.18),0 8px 18px -6px var(--glow);
 }
 .ico svg{width:24px;height:24px}
+.ico.has-img{background:none!important;box-shadow:none}
+.ico img{display:block;width:100%;height:100%;object-fit:cover;border-radius:16px}
 .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .txt b{font-size:16px;font-weight:700;letter-spacing:-.01em}
 .txt small{font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -208,25 +210,28 @@ a{color:inherit;text-decoration:none}
 /* =====================================================
    MUSIC PLAYER
 ===================================================== */
-/* dock: tombol ^ di bawah tengah. Diklik → pil musik "pop" keluar ala Dynamic Island. */
+/* dock: tombol ^ di bawah tengah. Diklik → chevron hilang, pil musik "pop" keluar di tempat yang sama.
+   Pil menutup sendiri setelah 8 detik tanpa sentuhan, lalu chevron muncul lagi. */
 .dock{
   position:fixed;left:0;right:0;margin-inline:auto;z-index:6;bottom:max(14px,env(safe-area-inset-bottom));
   width:min(calc(100vw - 24px),500px);
-  display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
 }
 .peek{
   pointer-events:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
-  transition:transform .45s var(--spring);
+  transition:transform .6s var(--spring) .15s,opacity .3s ease .15s,visibility 0s;
 }
-.peek:active{transform:scale(.88)}
-.peek svg{width:21px;height:21px;transition:transform 1s var(--spring)}
-.dock.open .peek svg{transform:rotate(180deg)}
+.peek:active{transform:scale(.88);transition-delay:0s}
+.peek svg{width:21px;height:21px}
+/* chevron hilang saat pil terbuka, muncul lagi setelah pil menutup */
+.dock.open .peek{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.3);transition:transform .3s ease,opacity .2s ease,visibility 0s .2s}
 
 .player{
-  width:100%;padding:8px 10px;border-radius:999px;display:flex;align-items:center;gap:6px;
+  position:absolute;left:0;right:0;bottom:0;
+  padding:8px 10px;border-radius:999px;display:flex;align-items:center;gap:6px;
   transform-origin:50% 100%;
   opacity:0;visibility:hidden;pointer-events:none;
-  transform:translate3d(0,54px,0) scale(.24,.42);
+  transform:scale(.12,.85);
   transition:transform .3s cubic-bezier(.5,0,.75,0),opacity .2s ease .05s,visibility 0s .3s;
 }
 .dock.open .player{
@@ -303,13 +308,24 @@ a{color:inherit;text-decoration:none}
 .fill{position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:#fff;box-shadow:0 0 10px rgba(180,215,255,.55)}
 
 @media (max-width:480px){
-  .player{padding:7px 8px;gap:4px}
-  .btn{width:32px;height:32px}
-  .btn svg{width:18px;height:18px}
-  .btn.main svg{width:21px;height:21px}
-  .deck{height:50px}
-  .card{gap:8px;padding-right:10px}
-  .cover{width:34px;height:34px}
+  .dock{width:min(calc(100vw - 28px),330px)}
+  .peek{width:38px;height:38px}
+  .peek svg{width:18px;height:18px}
+  .player{padding:6px 7px;gap:3px}
+  .btn{width:30px;height:30px}
+  .btn svg{width:16px;height:16px}
+  .btn.main svg{width:19px;height:19px}
+  .deck{height:40px;border-radius:13px}
+  .card{gap:7px;padding:4px 9px 7px 5px;border-radius:13px}
+  .cover{width:28px;height:28px;border-radius:8px}
+  .cover svg{width:15px;height:15px}
+  .title{font-size:12px}
+  .artist{font-size:10.5px}
+  .eq{height:11px}
+  .eq i:nth-child(4){display:none}
+  .seek{height:12px}
+  .rail{height:2px}
+  .seek:hover .rail,.seeking .rail,.seek:focus-visible .rail{height:5px}
 }
 
 /* =====================================================
@@ -319,7 +335,7 @@ a{color:inherit;text-decoration:none}
   position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;
   display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px;
 }
-body.player-open .toast-wrap{bottom:calc(150px + env(safe-area-inset-bottom))}
+body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
 .toast{padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:600;text-align:center;animation:toast-in .55s cubic-bezier(.2,1.3,.4,1) both}
 .toast.out{animation:toast-out .35s ease forwards}
 
@@ -376,7 +392,7 @@ body.player-open .toast-wrap{bottom:calc(150px + env(safe-area-inset-bottom))}
   </div>
 </main>
 
-<!-- Dock musik: tombol ^ (chevron). Diklik → pil musik "pop" keluar -->
+<!-- Dock musik: tombol ^ (chevron). Diklik → chevron hilang, pil musik "pop" keluar -->
 <div class="dock reveal" id="dock" style="--i:6">
   <aside class="player glass" id="player" aria-label="Pemutar musik" inert>
     <div class="ctrl">
@@ -458,6 +474,7 @@ const CONFIG = {
   //                'copy' = salin teks ke clipboard (cocok untuk username Discord, no. rekening, dll.)
   //       value  → URL (kalau 'open') atau teks yang disalin (kalau 'copy')
   //       icon   → 'discord' · 'github' · 'instagram' · 'heart' · 'link'
+  //       img    → (opsional) URL gambar untuk mengganti ikon. Kalau gagal dimuat, ikon bawaan dipakai
   //       brand  → warna kotak ikon (warna / gradient CSS)
   //       glow   → warna cahaya saat box di-hover / disentuh (rgba)
   //  4) Mau ikon baru? Cari  const ICON = {  lalu tambah satu baris:
@@ -474,6 +491,7 @@ const CONFIG = {
     { label: 'Instagram', sub: '@username',           action: 'open', value: 'https://instagram.com/username', icon: 'instagram',
       brand: 'radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)', glow: 'rgba(214,36,159,.55)' },
     { label: 'Sociabuzz', sub: 'Dukung aku · traktir kopi', action: 'open', value: 'https://sociabuzz.com/username', icon: 'heart',
+      img: 'https://files.catbox.moe/sivpff.png',
       brand: 'linear-gradient(145deg,#ffb15b,#ff4f81)', glow: 'rgba(255,95,120,.55)' }
   ]
 };
@@ -718,6 +736,11 @@ function onLink(e, a, l) {
     a.setAttribute('aria-label', open ? `Buka ${l.label}` : `Salin ${l.label}`);
 
     const ico = mk('span', 'ico'); ico.style.background = l.brand || 'rgba(255,255,255,.15)'; ico.innerHTML = ICON[l.icon] || ICON.link;
+    if (l.img) {                       // ikon dari gambar; kalau gagal dimuat, tetap pakai ikon bawaan
+      const im = new Image(); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
+      im.onload = () => { ico.innerHTML = ''; ico.append(im); ico.classList.add('has-img'); };
+      im.src = l.img;
+    }
     const txt = mk('span', 'txt'); txt.append(mk('b', null, l.label), mk('small', null, l.sub || ''));
     const go  = mk('span', 'go');  go.innerHTML = open ? ICON.arrow : ICON.copy;
     a.append(ico, txt, go);
@@ -813,16 +836,24 @@ const playerReady = (async function setupPlayer() {
 
   let idx = 0, open = false, dragging = false, dragP = 0, raf = 0, errStreak = 0;
 
-  /* ---------- buka / tutup: ^ → pil "pop" keluar ---------- */
+  /* ---------- buka / tutup: ^ → pil "pop" keluar, tutup sendiri setelah 8 detik ---------- */
+  const IDLE_MS = 8000;            // pil menutup sendiri setelah 8 detik tanpa sentuhan
+  let idleT = 0;
+  function armIdle() {
+    clearTimeout(idleT);
+    if (open) idleT = setTimeout(() => (dragging || sw) ? armIdle() : setOpen(false), IDLE_MS);
+  }
   function setOpen(v) {
     open = v;
     dock.classList.toggle('open', v);
     document.body.classList.toggle('player-open', v);
     peek.setAttribute('aria-expanded', v);
-    peek.setAttribute('aria-label', v ? 'Tutup pemutar musik' : 'Buka pemutar musik');
     box.inert = !v;
+    armIdle();
   }
-  peek.addEventListener('click', () => setOpen(!open));
+  peek.addEventListener('click', e => { setOpen(true); if (e.detail === 0) $('#play').focus({ preventScroll: true }); });
+  ['pointerdown','pointermove','pointerup','keydown','wheel','focusin']
+    .forEach(ev => box.addEventListener(ev, armIdle, { passive: true }));
   document.addEventListener('pointerdown', e => { if (open && !dock.contains(e.target)) setOpen(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && open) { setOpen(false); peek.focus(); } });
 
