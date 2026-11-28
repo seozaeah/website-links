@@ -102,21 +102,6 @@ a{color:inherit;text-decoration:none}
 .stage .reveal{transform:translateY(22px) scale(.97)}
 .stage .reveal.in{transform:none}
 
-#splash{
-  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
-  background:rgba(5,5,12,.45);
-  -webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4);
-  transition:opacity .9s ease,visibility 0s .9s;
-}
-#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.enter{
-  padding:18px 36px;border-radius:999px;font-size:15px;font-weight:600;letter-spacing:.05em;
-  animation:breathe 3.2s ease-in-out infinite;transition:transform .35s cubic-bezier(.3,1.4,.5,1);
-}
-.enter:hover{transform:scale(1.06)}
-.enter:active{transform:scale(.96)}
-.splash-hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));font-size:12px;color:var(--ink-3);letter-spacing:.04em}
-
 .stage{
   min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:clamp(70px,11vh,110px) 16px calc(96px + env(safe-area-inset-bottom));
@@ -297,7 +282,6 @@ body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
 .toast.out{animation:toast-out .35s ease forwards}
 
 @keyframes float{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(7vmax,5vmax,0) scale(1.16)}}
-@keyframes breathe{0%,100%{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 0 rgba(255,255,255,.22),0 22px 50px -20px rgba(0,0,0,.6)}50%{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 14px rgba(255,255,255,0),0 22px 50px -20px rgba(0,0,0,.6)}}
 @keyframes ripple{to{transform:translate(-50%,-50%) scale(var(--s,20));opacity:0}}
 @keyframes eq{0%,100%{transform:scaleY(.22)}50%{transform:scaleY(1)}}
 @keyframes toast-in{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
@@ -315,11 +299,6 @@ body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div class="bg" id="bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div></div>
 <div class="shade" aria-hidden="true"></div>
 <div class="glow" id="glow" aria-hidden="true"></div>
-
-<div id="splash">
-  <button class="enter glass" id="enter" type="button"><span id="enterText">klik untuk masuk</span></button>
-  <div class="splash-hint">musik akan diputar</div>
-</div>
 
 <main class="stage">
   <div class="col">
@@ -382,10 +361,7 @@ const CONFIG = {
     blur: 0
   },
 
-  splash: { enabled: true, text: 'klik untuk masuk' },
-
   music: {
-    autoplay: true,
     volume: 0.6,
 
     url: 'music.json',
@@ -393,6 +369,24 @@ const CONFIG = {
     fallback: []
   },
 
+  // ╔══════════════════════════════════════════════════════════════════╗
+  // ║  📘 TUTORIAL — MENAMBAH BOX LINK BARU                              ║
+  // ╚══════════════════════════════════════════════════════════════════╝
+  //  1) Salin satu blok { ... } di bawah (mis. blok Sociabuzz).
+  //  2) Tempel tepat di bawahnya. Antar blok WAJIB dipisah koma ( , ).
+  //  3) Ubah isinya:
+  //       label  → judul besar di box
+  //       sub    → teks kecil di bawah judul
+  //       action → 'open' = buka link di tab baru
+  //                'copy' = salin teks ke clipboard (cocok untuk username Discord, no. rekening, dll.)
+  //       value  → URL (kalau 'open') atau teks yang disalin (kalau 'copy')
+  //       icon   → 'discord' · 'github' · 'instagram' · 'heart' · 'link'
+  //       img    → (opsional) URL gambar untuk mengganti ikon. Kalau gagal dimuat, ikon bawaan dipakai
+  //       brand  → warna kotak ikon (warna / gradient CSS)
+  //       glow   → warna cahaya saat box di-hover / disentuh (rgba)
+  //  4) Mau ikon baru? Cari  const ICON = {  lalu tambah satu baris:
+  //         namaikon: '<svg viewBox="0 0 24 24" ...>...</svg>',
+  //     lalu pakai di blok:  icon: 'namaikon'   (tanpa icon → otomatis ikon 'link')
   //  Contoh lengkap:
   //     { label: 'TikTok', sub: '@username', action: 'open', value: 'https://tiktok.com/@username',
   //       icon: 'link', brand: 'linear-gradient(145deg,#25f4ee,#fe2c55)', glow: 'rgba(254,44,85,.5)' },
@@ -639,7 +633,7 @@ function onLink(e, a, l) {
   foot.textContent = `© ${new Date().getFullYear()} ${CONFIG.name}`;
 })();
 
-const playerReady = (async function setupPlayer() {
+(async function setupPlayer() {
   const M = CONFIG.music || {};
   const dock = $('#dock'), box = $('#player'), peek = $('#peek'), deck = $('#deck');
 
@@ -660,7 +654,7 @@ const playerReady = (async function setupPlayer() {
     } catch (err) { console.warn('music.json gagal dimuat:', err); }
   }
   if (!tracks.length) tracks = clean(M.fallback);
-  if (!tracks.length) { dock.hidden = true; return { start() {} }; }
+  if (!tracks.length) { dock.hidden = true; return; }
 
   const N = tracks.length;
   const audio = new Audio();
@@ -668,7 +662,7 @@ const playerReady = (async function setupPlayer() {
   audio.volume = clamp(M.volume ?? .6, 0, 1);
   audio.loop = N === 1;
 
-  let idx = 0, open = false, dragging = false, dragP = 0, raf = 0, errStreak = 0;
+  let idx = 0, open = false, dragging = false, dragP = 0, raf = 0, errStreak = 0, started = false;
 
   const IDLE_MS = 8000;
   let idleT = 0;
@@ -839,7 +833,7 @@ const playerReady = (async function setupPlayer() {
   $('#next').addEventListener('click', () => go(1));
   $('#mute').addEventListener('click', () => { audio.muted = !audio.muted; if (!audio.muted && audio.volume === 0) audio.volume = .6; setVolUI(); });
 
-  audio.addEventListener('play',  () => { setUI(true); if (!raf) raf = requestAnimationFrame(loop); });
+  audio.addEventListener('play',  () => { started = true; setUI(true); if (!raf) raf = requestAnimationFrame(loop); });
   audio.addEventListener('pause', () => { setUI(false); if (!dragging) paint(); });
   audio.addEventListener('playing', () => { errStreak = 0; });
   audio.addEventListener('loadedmetadata', () => paint());
@@ -848,7 +842,7 @@ const playerReady = (async function setupPlayer() {
   audio.addEventListener('error', () => {
     toast(`Gagal memuat "${tracks[idx].title || 'lagu'}"`);
     setUI(false);
-    if (N > 1 && ++errStreak < N) go(1);
+    if (N > 1 && started && ++errStreak < N) go(1);
   });
 
   function bindSeek(seek) {
@@ -878,37 +872,12 @@ const playerReady = (async function setupPlayer() {
   setVolUI();
   applySlots();
   load(0, false);
-
-  return {
-    async start() {
-      if (!M.autoplay) return;
-      try { await audio.play(); }
-      catch {
-        const evs = ['pointerdown', 'keydown', 'touchend'];
-        const once = () => { audio.play().catch(() => {}); evs.forEach(ev => removeEventListener(ev, once)); };
-        evs.forEach(ev => addEventListener(ev, once, { passive: true }));
-      }
-    }
-  };
 })();
 
-let entered = false;
-function enter() {
-  if (entered) return; entered = true;
-  const sp = $('#splash');
-  if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 1000); }
+requestAnimationFrame(() => requestAnimationFrame(() => {
   document.querySelectorAll('.reveal').forEach(n => n.classList.add('in'));
   if (bgVideo) bgVideo.play().catch(() => {});
-  playerReady.then(p => p.start());
-}
-if (CONFIG.splash.enabled) {
-  $('#enterText').textContent = CONFIG.splash.text || 'klik untuk masuk';
-  $('#enter').addEventListener('click', enter);
-  $('#enter').focus({ preventScroll: true });
-} else {
-  $('#splash').remove();
-  requestAnimationFrame(() => requestAnimationFrame(enter));
-}
+}));
 
 if (finePointer) {
   const glow = $('#glow');
