@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070d">
+<title>Nataza — Links</title>
+<meta name="description" content="Landing page pribadi bertema liquid glass.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* =====================================================
+   BASE
+===================================================== */
+:root{
+  --ink:#fff;
+  --ink-2:rgba(255,255,255,.74);
+  --ink-3:rgba(255,255,255,.52);
+  --blur:16px;
+  --dim:.35;
+  --glass-bg:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.07) 38%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.13) 100%);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{
+  min-height:100svh;color:var(--ink);background:#07070d;overflow-x:hidden;
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;user-select:none;-webkit-user-select:none}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:3px}
+
+/* =====================================================
+   BACKGROUND LAYERS
+===================================================== */
+.bg{position:fixed;inset:0;z-index:-3;overflow:hidden;background:#07070d}
+.aurora{position:absolute;inset:0}
+.aurora i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.55;animation:float 22s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:#5b6cff;left:-18vmax;top:-22vmax}
+.aurora i:nth-child(2){background:#ff5fa2;right:-22vmax;top:8vmax;animation-delay:-7s}
+.aurora i:nth-child(3){background:#21d4c4;left:8vmax;bottom:-34vmax;animation-delay:-13s}
+.aurora-off .aurora{display:none}
+.bg-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.bg-media.on{opacity:1}
+.shade{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%,transparent 30%,rgba(0,0,0,.55) 100%),rgba(0,0,0,var(--dim));
+}
+.glow{
+  position:fixed;left:0;top:0;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;
+  pointer-events:none;z-index:-1;opacity:0;transition:opacity .5s;
+  background:radial-gradient(circle,rgba(160,190,255,.16),transparent 65%);
+}
+.glow.on{opacity:1}
+
+/* =====================================================
+   LIQUID GLASS
+===================================================== */
+.glass{
+  position:relative;
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(1.8) brightness(1.08);
+  backdrop-filter:blur(var(--blur)) saturate(1.8) brightness(1.08);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.55),
+    inset 0 -1px 1px rgba(255,255,255,.12),
+    inset 0 0 26px rgba(255,255,255,.05),
+    0 22px 50px -20px rgba(0,0,0,.6),
+    0 2px 8px rgba(0,0,0,.2);
+}
+/* specular edge */
+.glass::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.06) 38%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.5));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+/* light that follows the pointer */
+.glass::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.26),rgba(255,255,255,0) 70%);
+}
+.glass:hover::after{opacity:1}
+/* real refraction: desktop Chromium only (class is set from JS) */
+.refract .glass{
+  -webkit-backdrop-filter:url(#liquid) blur(var(--blur)) saturate(1.8) brightness(1.08);
+  backdrop-filter:url(#liquid) blur(var(--blur)) saturate(1.8) brightness(1.08);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass{background:rgba(26,26,40,.72)}
+}
+
+/* =====================================================
+   REVEAL (staggered entrance)
+===================================================== */
+.reveal{
+  opacity:0;
+  transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1),translate .9s cubic-bezier(.2,.8,.2,1);
+  transition-delay:calc(var(--i,0) * 90ms);
+}
+.reveal.in{opacity:1}
+.stage .reveal{transform:translateY(22px) scale(.97)}
+.stage .reveal.in{transform:none}
+
+/* =====================================================
+   SPLASH
+===================================================== */
+#splash{
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  background:rgba(5,5,12,.45);
+  -webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4);
+  transition:opacity .9s ease,visibility 0s .9s;
+}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.enter{
+  padding:18px 36px;border-radius:999px;font-size:15px;font-weight:600;letter-spacing:.05em;
+  animation:breathe 3.2s ease-in-out infinite;transition:transform .35s cubic-bezier(.3,1.4,.5,1);
+}
+.enter:hover{transform:scale(1.06)}
+.enter:active{transform:scale(.96)}
+.splash-hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));font-size:12px;color:var(--ink-3);letter-spacing:.04em}
+
+/* =====================================================
+   VISIT COUNTER
+===================================================== */
+.visits{
+  position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;z-index:5;
+  display:flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:999px;font-size:13px;font-weight:600;
+}
+.visits svg{width:17px;height:17px;opacity:.9;flex:none}
+.visits .num{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.visits .lbl{color:var(--ink-3);font-weight:500}
+
+/* =====================================================
+   LAYOUT + PROFILE
+===================================================== */
+.stage{
+  min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:clamp(70px,11vh,110px) 16px calc(132px + env(safe-area-inset-bottom));
+}
+.col{width:min(100%,440px);display:flex;flex-direction:column;gap:16px}
+
+/* profil: tanpa box, langsung di atas background */
+.profile{
+  display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:14px;
+  text-shadow:0 1px 3px rgba(0,0,0,.35),0 4px 28px rgba(0,0,0,.55);
+}
+.avatar{width:124px;height:124px;margin-bottom:20px}
+.avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}
+.name{font-size:clamp(30px,8vw,38px);font-weight:800;letter-spacing:-.035em;line-height:1.05}
+.handle{margin-top:6px;font-size:13.5px;color:var(--ink-2);font-weight:500}
+.bio{margin-top:14px;max-width:340px;font-size:15px;line-height:1.5;color:var(--ink-2);text-wrap:balance;white-space:pre-line}
+
+/* =====================================================
+   LINK BUTTONS
+===================================================== */
+.links{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px}
+.link{
+  display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px 12px 12px;border-radius:24px;
+  text-align:left;overflow:hidden;
+  transition:transform .4s cubic-bezier(.3,1.5,.5,1),box-shadow .4s ease;
+}
+.link>*{position:relative;z-index:1}
+.link:hover{
+  transform:translateY(-3px) scale(1.015);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.6),
+    inset 0 -1px 1px rgba(255,255,255,.14),
+    inset 0 0 26px rgba(255,255,255,.07),
+    0 22px 56px -16px var(--glow),
+    0 2px 8px rgba(0,0,0,.2);
+}
+.link:active{transform:scale(.97)}
+.ico{
+  flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.18),0 8px 18px -6px var(--glow);
+}
+.ico svg{width:24px;height:24px}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.txt b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.txt small{font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go{
+  flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.10);transition:background .35s,transform .45s cubic-bezier(.3,1.5,.5,1);
+}
+.go svg{width:16px;height:16px}
+.link:hover .go{background:rgba(255,255,255,.22);transform:translate(2px,-2px)}
+.link>.ripple{
+  position:absolute;z-index:0;width:20px;height:20px;border-radius:50%;pointer-events:none;
+  transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle,rgba(255,255,255,.0) 38%,rgba(255,255,255,.55) 52%,rgba(255,255,255,.12) 64%,rgba(255,255,255,0) 72%);
+  animation:ripple .9s cubic-bezier(.2,.7,.2,1) forwards;
+}
+
+.foot{text-align:center;font-size:12px;color:var(--ink-3);margin-top:6px}
+
+/* =====================================================
+   MUSIC PLAYER
+===================================================== */
+/* pil kaca kecil di bawah, selalu di tengah. Muncul berkala seperti notifikasi. */
+.player{
+  --blur:22px;
+  position:fixed;left:0;right:0;margin-inline:auto;bottom:max(14px,env(safe-area-inset-bottom));z-index:6;
+  width:min(calc(100vw - 24px),500px);padding:8px 10px;border-radius:999px;
+  display:flex;align-items:center;gap:6px;
+  opacity:0;visibility:hidden;transform:translate3d(0,42px,0) scale(.9);transform-origin:50% 100%;
+  transition:transform .55s cubic-bezier(.55,0,.8,.45),opacity .4s ease,visibility 0s .55s;
+}
+.player.show{
+  opacity:1;visibility:visible;transform:none;
+  transition:transform .95s cubic-bezier(.2,1.35,.3,1),opacity .35s ease,visibility 0s;
+}
+.ctrl{display:flex;align-items:center;flex:none}
+.btn{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;
+  transition:background .25s,transform .35s cubic-bezier(.3,1.5,.5,1);
+}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn:active{transform:scale(.86)}
+.btn.main svg{width:23px;height:23px}
+.i-pause{display:none}
+.playing .i-pause{display:block}
+.playing .i-play{display:none}
+.i-mute{display:none}
+.muted .i-mute{display:block}
+.muted .i-vol{display:none}
+
+/* kotak gelap "sedang diputar" */
+.now{
+  position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:10px;overflow:hidden;
+  padding:6px 12px 10px 6px;border-radius:16px;
+  background:rgba(9,9,22,.74);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 6px 18px -8px rgba(0,0,0,.6);
+}
+.cover{
+  position:relative;flex:none;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;
+  background:#8a5bff center/cover no-repeat linear-gradient(145deg,#ff6b8b,#c35bff 55%,#5b6cff);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 4px 10px -4px rgba(0,0,0,.6);
+}
+.cover svg{width:18px;height:18px;color:#fff}
+.cover.has-img svg{display:none}
+.meta{flex:1;min-width:0}
+.title{display:block;font-weight:700;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.artist{font-size:12px;line-height:1.25;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:13px;flex:none}
+.eq i{width:2.5px;height:100%;background:#fff;border-radius:2px;transform-origin:bottom;transform:scaleY(.22);opacity:.5;transition:opacity .3s}
+.playing .eq i{opacity:.95;animation:eq 1s ease-in-out infinite}
+.playing .eq i:nth-child(2){animation-delay:-.4s}
+.playing .eq i:nth-child(3){animation-delay:-.7s}
+.playing .eq i:nth-child(4){animation-delay:-.2s}
+
+/* progress: garis tipis di dasar kotak, bisa di-tap / digeser */
+.seek{position:absolute;left:0;right:0;bottom:0;height:16px;display:flex;align-items:flex-end;cursor:pointer;touch-action:none}
+.seek:focus-visible{outline-offset:-2px}
+.rail{position:relative;width:100%;height:3px;background:rgba(255,255,255,.16);transition:height .2s ease}
+.seek:hover .rail,.seeking .rail,.seek:focus-visible .rail{height:6px}
+.fill{position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:#fff;box-shadow:0 0 10px rgba(180,215,255,.55)}
+
+@media (max-width:480px){
+  .player{padding:7px 8px;gap:4px}
+  .btn{width:32px;height:32px}
+  .btn svg{width:18px;height:18px}
+  .btn.main svg{width:21px;height:21px}
+  .now{gap:8px;padding-right:10px}
+  .cover{width:34px;height:34px}
+}
+
+/* =====================================================
+   TOAST
+===================================================== */
+.toast-wrap{
+  position:fixed;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));z-index:20;
+  display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px;
+}
+.toast{padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:600;text-align:center;animation:toast-in .55s cubic-bezier(.2,1.3,.4,1) both}
+.toast.out{animation:toast-out .35s ease forwards}
+
+/* =====================================================
+   KEYFRAMES
+===================================================== */
+@keyframes float{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(7vmax,5vmax,0) scale(1.16)}}
+@keyframes breathe{0%,100%{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 0 rgba(255,255,255,.22),0 22px 50px -20px rgba(0,0,0,.6)}50%{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 14px rgba(255,255,255,0),0 22px 50px -20px rgba(0,0,0,.6)}}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(var(--s,20));opacity:0}}
+@keyframes eq{0%,100%{transform:scaleY(.22)}50%{transform:scaleY(1)}}
+@keyframes toast-in{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes toast-out{to{opacity:0;transform:translateY(10px) scale(.95)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}
+}
+</style>
+</head>
+
+<body>
+<!-- Filter refraksi (dipakai backdrop-filter di Chromium desktop) -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <filter id="liquid" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="n"/>
+    <feGaussianBlur in="n" stdDeviation="1.5" result="nb"/>
+    <feDisplacementMap in="SourceGraphic" in2="nb" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="bg" id="bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div></div>
+<div class="shade" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<!-- Splash: dibutuhkan browser agar musik boleh autoplay -->
+<div id="splash">
+  <button class="enter glass" id="enter" type="button"><span id="enterText">klik untuk masuk</span></button>
+  <div class="splash-hint">musik akan diputar</div>
+</div>
+
+<!-- Total visit -->
+<div class="visits glass reveal" id="visits" style="--i:0" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+  <span class="num" id="visitNum">—</span>
+  <span class="lbl">kunjungan</span>
+</div>
+
+<main class="stage">
+  <div class="col">
+    <section class="profile reveal" id="profile" style="--i:0">
+      <div class="avatar">
+        <img id="avatar" alt="Foto profil" width="124" height="124">
+      </div>
+      <h1 class="name" id="name"></h1>
+      <p class="handle" id="handle"></p>
+      <p class="bio" id="bio"></p>
+    </section>
+
+    <ul class="links" id="links"></ul>
+    <p class="foot reveal" id="foot"></p>
+  </div>
+</main>
+
+<!-- Pemutar musik: pil kecil di bawah tengah, muncul berkala -->
+<aside class="player glass" id="player" aria-label="Pemutar musik">
+  <div class="ctrl">
+    <button class="btn" id="prev" type="button" aria-label="Lagu sebelumnya"><svg viewBox="0 0 24 24"><path d="M11 6.2v11.6a.6.6 0 0 1-.95.5L2.5 12.5a.6.6 0 0 1 0-1l7.55-5.8a.6.6 0 0 1 .95.5zM21 6.2v11.6a.6.6 0 0 1-.95.5L12.5 12.5a.6.6 0 0 1 0-1l7.55-5.8a.6.6 0 0 1 .95.5z"/></svg></button>
+    <button class="btn main" id="play" type="button" aria-label="Putar">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 4.5h3.4v15H7zM13.6 4.5H17v15h-3.4z"/></svg>
+    </button>
+    <button class="btn" id="next" type="button" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24"><path d="M13 6.2v11.6a.6.6 0 0 0 .95.5l7.55-5.8a.6.6 0 0 0 0-1l-7.55-5.8a.6.6 0 0 0-.95.5zM3 6.2v11.6a.6.6 0 0 0 .95.5l7.55-5.8a.6.6 0 0 0 0-1L3.95 5.7a.6.6 0 0 0-.95.5z"/></svg></button>
+  </div>
+
+  <div class="now">
+    <div class="cover" id="cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg></div>
+    <div class="meta">
+      <span class="title" id="title">—</span>
+      <div class="artist" id="artist"></div>
+    </div>
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="rail"><div class="fill"></div></div>
+    </div>
+  </div>
+
+  <button class="btn" id="mute" type="button" aria-label="Bisukan">
+    <svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <svg class="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+</aside>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================
+   ✏️  CONFIG — ubah di sini saja
+===================================================== */
+const CONFIG = {
+  name:   'Nataza',
+  handle: '@nataza',
+  avatar: '',                 // URL foto profil (kosong = otomatis huruf inisial)
+  bio:    'Web Developer · Frontend & Backend\nAlways building something.',   // teks statis; \n = ganti baris
+
+  background: {
+    // Isi dengan URL / path file: .mp4 .webm (autoplay, loop, muted) · .gif · .png · .jpg · .webp
+    // Contoh: 'bg.mp4' atau 'https://…/wallpaper.gif'. Kosong = animasi aurora.
+    src: '',
+    poster: '',               // opsional: gambar sementara saat video loading
+    dim: 0.35,                // 0–1, gelapkan background biar teks tetap kebaca
+    blur: 0                   // px, blur ekstra pada background (0 = mati)
+  },
+
+  splash: { enabled: true, text: 'klik untuk masuk' },
+
+  // Counter kunjungan pakai API gratis (abacus / counterapi). Ganti namespace dengan nama unik milikmu.
+  counter: { namespace: 'nataza-lp-2611', key: 'visits' },
+
+  music: {
+    autoplay: true,
+    volume: 0.6,
+
+    // Daftar lagu dibaca dari file JSON (lihat music.json). Pilih salah satu:
+    //  · 'music.json'  → kalau file-nya satu folder/repo dengan index.html (mis. GitHub Pages)
+    //  · 'https://raw.githubusercontent.com/USERNAME/REPO/main/music.json'
+    url: 'music.json',
+
+    // Cadangan kalau JSON gagal dimuat (format sama: { title, artist, cover, mp3 }). Boleh dikosongkan.
+    fallback: [],
+
+    // Player tampil sebagai pil kecil di bawah tengah.
+    // every = jeda antar kemunculan (ms), stay = lama tampil (ms). enabled:false = player selalu terlihat.
+    notify: { enabled: true, every: 7000, stay: 4500 }
+  },
+
+  links: [
+    // action: 'copy' → salin value ke clipboard · 'open' → buka value di tab baru
+    { label: 'Discord',   sub: '@username',           action: 'copy', value: 'username',                       icon: 'discord',
+      brand: 'linear-gradient(145deg,#6d79ff,#4752c4)', glow: 'rgba(88,101,242,.6)' },
+    { label: 'GitHub',    sub: 'github.com/username', action: 'open', value: 'https://github.com/username',    icon: 'github',
+      brand: 'linear-gradient(145deg,#343b45,#0d1117)', glow: 'rgba(255,255,255,.3)' },
+    { label: 'Instagram', sub: '@username',           action: 'open', value: 'https://instagram.com/username', icon: 'instagram',
+      brand: 'radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)', glow: 'rgba(214,36,159,.55)' }
+  ]
+};
+
+/* =====================================================
+   HELPERS
+===================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer  = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const root = document.documentElement;
+
+const ICON = {
+  discord:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>',
+  github:    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>',
+  arrow:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>',
+  copy:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
+};
+
+/* =====================================================
+   TOAST + CLIPBOARD
+===================================================== */
+function toast(msg, ms = 2600) {
+  const t = mk('div', 'toast glass', msg);
+  $('#toasts').append(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, ms);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = mk('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0';
+    document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    ta.remove(); return ok;
+  }
+}
+
+/* =====================================================
+   FEATURE FLAGS
+===================================================== */
+(function detectRefraction() {
+  const brands = (navigator.userAgentData && navigator.userAgentData.brands || []).map(b => b.brand);
+  const ua = navigator.userAgent;
+  const chromium = brands.some(b => /Chromium/i.test(b)) || (/Chrome\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua));
+  if (chromium && finePointer && !reduceMotion) root.classList.add('refract');
+})();
+
+/* =====================================================
+   BACKGROUND (gif / png / jpg / mp4 / webm)
+===================================================== */
+let bgVideo = null;
+(function setupBackground() {
+  const cfg = CONFIG.background || {};
+  root.style.setProperty('--dim', cfg.dim ?? .35);
+  if (!cfg.src) return;
+
+  const clean = cfg.src.split(/[?#]/)[0];
+  const isVideo = /\.(mp4|webm|mov|m4v|ogv)$/i.test(clean) || /^data:video\//i.test(cfg.src);
+  let node;
+
+  if (isVideo) {
+    node = document.createElement('video');
+    node.muted = true; node.loop = true; node.autoplay = true; node.playsInline = true;
+    node.preload = 'auto'; node.disablePictureInPicture = true;
+    node.setAttribute('muted', ''); node.setAttribute('playsinline', ''); node.setAttribute('webkit-playsinline', '');
+    if (cfg.poster) node.poster = cfg.poster;
+    node.addEventListener('loadeddata', () => { node.classList.add('on'); node.play().catch(() => {}); setTimeout(() => root.classList.add('aurora-off'), 1400); });
+    node.addEventListener('error', () => toast('Background video gagal dimuat'));
+    node.src = cfg.src;
+    bgVideo = node;
+  } else {
+    node = new Image(); node.decoding = 'async'; node.alt = '';
+    node.onload  = () => { node.classList.add('on'); setTimeout(() => root.classList.add('aurora-off'), 1400); };
+    node.onerror = () => toast('Background gagal dimuat');
+    node.src = cfg.src;
+  }
+  node.className = 'bg-media';
+  node.setAttribute('aria-hidden', 'true');
+  if (cfg.blur) { node.style.filter = `blur(${cfg.blur}px)`; node.style.transform = 'scale(1.08)'; }
+  $('#bg').append(node);
+})();
+
+/* =====================================================
+   PROFILE
+===================================================== */
+(function setupProfile() {
+  const n = CONFIG.name || 'Nama';
+  document.title = `${n} — Links`;
+  $('#name').textContent = n;
+  $('#handle').textContent = CONFIG.handle || '';
+
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const initial = () => 'data:image/svg+xml,' + encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#7aa7ff'/><stop offset='1' stop-color='#c77dff'/></linearGradient></defs><rect width='120' height='120' fill='url(#g)'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='56' font-weight='700' fill='white'>${esc((n.trim()[0] || '?').toUpperCase())}</text></svg>`);
+  const img = $('#avatar');
+  img.onerror = () => { img.onerror = null; img.src = initial(); };
+  img.src = CONFIG.avatar || initial();
+
+  // bio: teks statis
+  const bio = Array.isArray(CONFIG.bio) ? CONFIG.bio.join(' · ') : (CONFIG.bio || '');
+  $('#bio').textContent = bio;
+  if (!bio) $('#bio').hidden = true;
+})();
+
+/* =====================================================
+   LIQUID CLICK EFFECT
+===================================================== */
+const dispMap = $('#liquid feDisplacementMap');
+function pulseRefraction() {
+  if (!dispMap || !root.classList.contains('refract')) return;
+  const base = 22, peak = 62, t0 = performance.now(), dur = 850;
+  (function f(t) {
+    const k = clamp((t - t0) / dur, 0, 1);
+    dispMap.setAttribute('scale', (base + (peak - base) * Math.sin(Math.PI * k) * (1 - k * .25)).toFixed(1));
+    if (k < 1) requestAnimationFrame(f); else dispMap.setAttribute('scale', base);
+  })(t0);
+}
+
+function liquidClick(a, e) {
+  const r = a.getBoundingClientRect();
+  const kb = e.detail === 0;                         // klik dari keyboard
+  const x = kb ? r.width / 2  : e.clientX - r.left;
+  const y = kb ? r.height / 2 : e.clientY - r.top;
+
+  const rp = mk('span', 'ripple');
+  rp.style.left = x + 'px'; rp.style.top = y + 'px';
+  rp.style.setProperty('--s', (Math.hypot(r.width, r.height) / 10 + 2).toFixed(1));
+  a.append(rp); setTimeout(() => rp.remove(), 950);
+
+  if (reduceMotion) return;
+  a.animate([
+    { transform: 'scale(1,1)',        borderRadius: '24px' },
+    { transform: 'scale(.93,1.08)',   borderRadius: '34px 18px 30px 20px', offset: .22 },
+    { transform: 'scale(1.05,.95)',   borderRadius: '20px 32px 18px 30px', offset: .5 },
+    { transform: 'scale(.985,1.015)', borderRadius: '26px 22px 26px 22px', offset: .75 },
+    { transform: 'scale(1,1)',        borderRadius: '24px' }
+  ], { duration: 700, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  pulseRefraction();
+}
+
+function onLink(e, a, l) {
+  if (l.action === 'open' && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return; // biarkan perilaku bawaan
+  e.preventDefault();
+  liquidClick(a, e);
+  setTimeout(async () => {
+    if (l.action === 'open') window.open(l.value, '_blank', 'noopener,noreferrer');
+    else {
+      const ok = await copyText(l.value);
+      toast(ok ? `${l.label} disalin: ${l.value}` : 'Gagal menyalin, salin manual ya');
+    }
+  }, 380);
+}
+
+(function renderLinks() {
+  const ul = $('#links');
+  CONFIG.links.forEach((l, i) => {
+    const li = mk('li', 'reveal'); li.style.setProperty('--i', i + 1);
+    const open = l.action === 'open';
+    const a = mk(open ? 'a' : 'button', 'link glass');
+    if (open) { a.href = l.value; a.target = '_blank'; a.rel = 'noopener noreferrer'; } else a.type = 'button';
+    a.style.setProperty('--glow', l.glow || 'rgba(255,255,255,.3)');
+    a.setAttribute('aria-label', open ? `Buka ${l.label}` : `Salin ${l.label}`);
+
+    const ico = mk('span', 'ico'); ico.style.background = l.brand || 'rgba(255,255,255,.15)'; ico.innerHTML = ICON[l.icon] || '';
+    const txt = mk('span', 'txt'); txt.append(mk('b', null, l.label), mk('small', null, l.sub || ''));
+    const go  = mk('span', 'go');  go.innerHTML = open ? ICON.arrow : ICON.copy;
+    a.append(ico, txt, go);
+    a.addEventListener('click', e => onLink(e, a, l));
+    li.append(a); ul.append(li);
+  });
+  const foot = $('#foot');
+  foot.style.setProperty('--i', CONFIG.links.length + 1);
+  foot.textContent = `© ${new Date().getFullYear()} ${CONFIG.name}`;
+})();
+
+/* =====================================================
+   VISIT COUNTER
+===================================================== */
+(async function visits() {
+  const num = $('#visitNum');
+  const fmt = new Intl.NumberFormat('id-ID');
+  const { namespace: ns, key } = CONFIG.counter;
+
+  const getJSON = async (url, ms = 6000) => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try {
+      const r = await fetch(url, { signal: c.signal, cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  };
+
+  let counted = false;
+  try { counted = sessionStorage.getItem('lp:counted') === '1'; } catch {}
+
+  const providers = [
+    async () => (await getJSON(`https://abacus.jasoncameron.dev/${counted ? 'get' : 'hit'}/${ns}/${key}`)).value,
+    async () => (await getJSON(`https://api.counterapi.dev/v1/${ns}/${key}/${counted ? '' : 'up'}`)).count
+  ];
+
+  let total = null, local = false;
+  for (const p of providers) {
+    try { const n = Number(await p()); if (Number.isFinite(n)) { total = n; break; } } catch {}
+  }
+  if (total === null) {                               // API tidak terjangkau → hitungan lokal
+    local = true;
+    try {
+      total = Number(localStorage.getItem('lp:local')) || 0;
+      if (!counted) { total++; localStorage.setItem('lp:local', total); }
+    } catch { total = 1; }
+  }
+  try { sessionStorage.setItem('lp:counted', '1'); } catch {}
+
+  if (local) $('#visits').title = 'Hitungan lokal (server counter tidak terjangkau)';
+
+  if (reduceMotion) { num.textContent = fmt.format(total); return; }
+  const t0 = performance.now(), dur = 1500;
+  (function f(t) {
+    const k = clamp((t - t0) / dur, 0, 1);
+    num.textContent = fmt.format(Math.round(total * (1 - Math.pow(1 - k, 4))));
+    if (k < 1) requestAnimationFrame(f);
+  })(t0);
+})();
+
+/* =====================================================
+   MUSIC PLAYER  (daftar lagu dari music.json)
+===================================================== */
+const playerReady = (async function setupPlayer() {
+  const M = CONFIG.music || {};
+  const box = $('#player');
+
+  // terima beberapa nama field supaya JSON-nya fleksibel
+  const norm = t => t && ({
+    title:  t.title || t.name || '',
+    artist: Array.isArray(t.artist || t.artists) ? (t.artist || t.artists).join(', ') : (t.artist || t.artists || ''),
+    cover:  t.cover || t.photo || t.image || '',
+    src:    t.mp3 || t.src || t.url || ''
+  });
+  const clean = data => (Array.isArray(data) ? data : (data && data.tracks) || []).map(norm).filter(t => t && t.src);
+
+  let tracks = [];
+  if (M.url) {
+    try {
+      const r = await fetch(M.url, { cache: 'no-cache' });
+      if (!r.ok) throw new Error(r.status);
+      tracks = clean(await r.json());
+    } catch (err) { console.warn('music.json gagal dimuat:', err); }
+  }
+  if (!tracks.length) tracks = clean(M.fallback);
+  if (!tracks.length) { box.hidden = true; return { start() {} }; }
+
+  const N = { enabled: true, every: 7000, stay: 4500, first: 900, ...M.notify };
+  const audio = new Audio();
+  audio.preload = 'metadata';
+  audio.volume = clamp(M.volume ?? .6, 0, 1);
+  audio.loop = tracks.length === 1;
+
+  const seek = $('#seek'), cover = $('#cover');
+  let idx = 0, dragging = false, dragP = 0, raf = 0, errStreak = 0;
+  let started = false, hover = false, kbFocus = false, tHide = 0, tNext = 0;
+
+  /* ---- banner: muncul tiap N.every ms, tampil N.stay ms ---- */
+  const held  = () => hover || kbFocus || dragging;          // ditahan saat di-hover / disentuh / di-drag
+  const open  = () => box.classList.add('show');
+  const close = () => {
+    if (held()) { tHide = setTimeout(close, 900); return; }
+    box.classList.remove('show');
+  };
+  const later = ms => { clearTimeout(tHide); tHide = setTimeout(close, ms); };
+  function cycle() {
+    clearTimeout(tNext);
+    open(); later(N.stay);
+    tNext = setTimeout(cycle, N.every);
+  }
+  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; later(1600); } });
+  box.addEventListener('pointerdown', () => later(3500));     // sentuhan / klik memperpanjang tampil
+  box.addEventListener('focusin',  e => { kbFocus = e.target.matches(':focus-visible'); });
+  box.addEventListener('focusout', () => { kbFocus = false; later(1600); });
+
+  /* ---- progress ---- */
+  function paint(forceP) {
+    const d = audio.duration;
+    const p = forceP ?? (d ? audio.currentTime / d : 0);
+    seek.style.setProperty('--p', (p * 100).toFixed(2) + '%');
+    seek.setAttribute('aria-valuenow', Math.round(p * 100));
+  }
+  const loop = () => { if (!dragging) paint(); raf = audio.paused ? 0 : requestAnimationFrame(loop); };
+
+  function setUI(playing) {
+    box.classList.toggle('playing', playing);
+    $('#play').setAttribute('aria-label', playing ? 'Jeda' : 'Putar');
+  }
+  const setVolUI = () => {
+    const m = audio.muted || audio.volume === 0;
+    box.classList.toggle('muted', m);
+    $('#mute').setAttribute('aria-label', m ? 'Suarakan' : 'Bisukan');
+  };
+
+  function mediaSession(t) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '', artist: t.artist || '', artwork: t.cover ? [{ src: t.cover }] : [] });
+      navigator.mediaSession.setActionHandler('play',          () => audio.play());
+      navigator.mediaSession.setActionHandler('pause',         () => audio.pause());
+      navigator.mediaSession.setActionHandler('previoustrack', () => load(idx - 1, true, true));
+      navigator.mediaSession.setActionHandler('nexttrack',     () => load(idx + 1, true, true));
+    } catch {}
+  }
+
+  // pop = true → ganti lagu memunculkan banner lagi (seperti notifikasi baru)
+  function load(i, autoplay, pop) {
+    idx = (i + tracks.length) % tracks.length;
+    const t = tracks[idx];
+    audio.src = t.src;
+    $('#title').textContent = t.title || 'Tanpa judul';
+    $('#artist').textContent = t.artist || '';
+    cover.style.backgroundImage = t.cover ? `url("${t.cover.replace(/"/g, '%22')}")` : '';
+    cover.classList.toggle('has-img', !!t.cover);
+    paint(0);
+    mediaSession(t);
+    if (autoplay) audio.play().catch(() => setUI(false));
+    if (pop && started && N.enabled) cycle();
+  }
+
+  const toggle = () => audio.paused ? audio.play().catch(() => {}) : audio.pause();
+
+  $('#play').addEventListener('click', toggle);
+  $('#prev').addEventListener('click', () => (audio.currentTime > 4 ? (audio.currentTime = 0) : load(idx - 1, true, true)));
+  $('#next').addEventListener('click', () => load(idx + 1, true, true));
+  $('#mute').addEventListener('click', () => { audio.muted = !audio.muted; if (!audio.muted && audio.volume === 0) audio.volume = .6; setVolUI(); });
+
+  audio.addEventListener('play',  () => { setUI(true); if (!raf) raf = requestAnimationFrame(loop); });
+  audio.addEventListener('pause', () => { setUI(false); if (!dragging) paint(); });
+  audio.addEventListener('playing', () => { errStreak = 0; });
+  audio.addEventListener('loadedmetadata', () => paint());
+  audio.addEventListener('timeupdate', () => { if (!dragging && audio.paused) paint(); });
+  audio.addEventListener('ended', () => load(idx + 1, true, true));
+  audio.addEventListener('error', () => {
+    toast(`Gagal memuat "${tracks[idx].title || 'lagu'}"`);
+    setUI(false);
+    if (tracks.length > 1 && ++errStreak < tracks.length) load(idx + 1, true, true);
+  });
+
+  // seek: drag / tap / keyboard
+  const pFromEvent = e => { const r = seek.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); };
+  seek.addEventListener('pointerdown', e => {
+    dragging = true; seek.classList.add('seeking'); seek.setPointerCapture(e.pointerId);
+    dragP = pFromEvent(e); paint(dragP);
+  });
+  seek.addEventListener('pointermove', e => { if (dragging) { dragP = pFromEvent(e); paint(dragP); } });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false; seek.classList.remove('seeking');
+    if (audio.duration) audio.currentTime = dragP * audio.duration;
+    paint(); later(1600);
+  };
+  seek.addEventListener('pointerup', endDrag);
+  seek.addEventListener('pointercancel', endDrag);
+  seek.addEventListener('keydown', e => {
+    if (!audio.duration) return;
+    const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
+    if (step) { e.preventDefault(); audio.currentTime = clamp(audio.currentTime + step, 0, audio.duration); paint(); }
+    if (e.key === 'Home') { audio.currentTime = 0; paint(); }
+    if (e.key === 'End')  { audio.currentTime = audio.duration - .1; paint(); }
+  });
+
+  setVolUI();
+  load(0, false, false);
+
+  return {
+    async start() {
+      started = true;
+      if (N.enabled) setTimeout(cycle, N.first); else open();
+      if (!M.autoplay) return;
+      try { await audio.play(); }
+      catch {                                         // diblokir browser → mulai di interaksi pertama
+        const evs = ['pointerdown', 'keydown', 'touchend'];
+        const once = () => { audio.play().catch(() => {}); evs.forEach(ev => removeEventListener(ev, once)); };
+        evs.forEach(ev => addEventListener(ev, once, { passive: true }));
+      }
+    }
+  };
+})();
+
+/* =====================================================
+   ENTER / SPLASH
+===================================================== */
+let entered = false;
+function enter() {
+  if (entered) return; entered = true;
+  const sp = $('#splash');
+  if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 1000); }
+  document.querySelectorAll('.reveal').forEach(n => n.classList.add('in'));
+  if (bgVideo) bgVideo.play().catch(() => {});
+  playerReady.then(p => p.start());
+}
+if (CONFIG.splash.enabled) {
+  $('#enterText').textContent = CONFIG.splash.text || 'klik untuk masuk';
+  $('#enter').addEventListener('click', enter);
+  $('#enter').focus({ preventScroll: true });
+} else {
+  $('#splash').remove();
+  requestAnimationFrame(() => requestAnimationFrame(enter));
+}
+
+/* =====================================================
+   POINTER EFFECTS: kilau kaca + tilt + cursor glow
+===================================================== */
+if (finePointer) {
+  const glow = $('#glow');
+  let raf = 0, px = 0, py = 0;
+  addEventListener('pointermove', e => {
+    px = e.clientX; py = e.clientY;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      glow.classList.add('on');
+      glow.style.transform = `translate(${px}px,${py}px)`;
+      document.querySelectorAll('.glass').forEach(g => {
+        const r = g.getBoundingClientRect();
+        g.style.setProperty('--mx', (px - r.left) + 'px');
+        g.style.setProperty('--my', (py - r.top) + 'px');
+      });
+    });
+  }, { passive: true });
+
+}
+})();
+</script>
+</body>
+</html>
