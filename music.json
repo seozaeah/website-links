@@ -1,0 +1,16 @@
+{
+  "tracks": [
+    {
+      "title": "Demo Track 1",
+      "artist": "SoundHelix",
+      "cover": "https://picsum.photos/seed/nataza-1/200",
+      "mp3": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+    },
+    {
+      "title": "Demo Track 2",
+      "artist": "SoundHelix",
+      "cover": "https://picsum.photos/seed/nataza-2/200",
+      "mp3": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+    }
+  ]
+}
