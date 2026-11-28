@@ -141,14 +141,14 @@ a{color:inherit;text-decoration:none}
 
 /* profil: tanpa box, langsung di atas background */
 .profile{
-  display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:14px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:10px;
   text-shadow:0 1px 3px rgba(0,0,0,.35),0 4px 28px rgba(0,0,0,.55);
 }
-.avatar{width:124px;height:124px;margin-bottom:20px}
+.avatar{width:100px;height:100px;margin-bottom:16px}
 .avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}
-.name{font-size:clamp(30px,8vw,38px);font-weight:800;letter-spacing:-.035em;line-height:1.05}
-.handle{margin-top:6px;font-size:13.5px;color:var(--ink-2);font-weight:500}
-.bio{margin-top:14px;max-width:340px;font-size:15px;line-height:1.5;color:var(--ink-2);text-wrap:balance;white-space:pre-line}
+.name{font-size:clamp(24px,6.5vw,30px);font-weight:800;letter-spacing:-.035em;line-height:1.05}
+.handle{margin-top:5px;font-size:12.5px;color:var(--ink-2);font-weight:500}
+.bio{margin-top:12px;max-width:310px;font-size:13.5px;line-height:1.5;color:var(--ink-2);text-wrap:balance;white-space:pre-line}
 
 /* =====================================================
    LINK BUTTONS
@@ -362,7 +362,7 @@ body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
   <div class="col">
     <section class="profile reveal" id="profile" style="--i:0">
       <div class="avatar">
-        <img id="avatar" alt="Foto profil" width="124" height="124">
+        <img id="avatar" alt="Foto profil" width="100" height="100">
       </div>
       <h1 class="name" id="name"></h1>
       <p class="handle" id="handle"></p>
