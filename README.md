@@ -10,7 +10,7 @@ A single-file, zero-dependency link-in-bio landing page with an iOS-inspired Liq
 
 ![Preview](https://files.catbox.moe/o8zfgx.png)
 
-Live demo: `https://seozaeah.github.io/REPO`
+Live demo: `https://seozaeah.vercel.app/`
 
 ## Features
 
