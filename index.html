@@ -1,3 +1,8 @@
+<!--
+  Liquid Glass Links
+  Created by seozaeah — https://github.com/seozaeah
+  Created on: 28 November 2026
+-->
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,15 +17,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-/* =====================================================
-   BASE
-===================================================== */
 :root{
   --ink:#fff;
   --ink-2:rgba(255,255,255,.74);
   --ink-3:rgba(255,255,255,.52);
   --blur:16px;
-  --spring:cubic-bezier(.2,1.35,.3,1);   /* diganti spring asli lewat JS kalau browser mendukung linear() */
+  --spring:cubic-bezier(.2,1.35,.3,1);
   --lens:brightness(1);
   --dim:.35;
   --glass-bg:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.07) 38%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.13) 100%);
@@ -37,9 +39,6 @@ a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:3px}
 
-/* =====================================================
-   BACKGROUND LAYERS
-===================================================== */
 .bg{position:fixed;inset:0;z-index:-3;overflow:hidden;background:#07070d}
 .aurora{position:absolute;inset:0}
 .aurora i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.55;animation:float 22s ease-in-out infinite alternate}
@@ -60,9 +59,6 @@ a{color:inherit;text-decoration:none}
 }
 .glow.on{opacity:1}
 
-/* =====================================================
-   LIQUID GLASS  (gaya iOS: kaca bening, tepi berkilau, refraksi lensa)
-===================================================== */
 .glass{
   position:relative;
   background:linear-gradient(180deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.12) 100%);
@@ -76,21 +72,18 @@ a{color:inherit;text-decoration:none}
     0 22px 50px -20px rgba(0,0,0,.6),
     0 2px 8px rgba(0,0,0,.2);
 }
-/* specular edge */
 .glass::before{
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.06) 38%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.55));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
 }
-/* cahaya yang mengikuti kursor / jari (iOS: kaca "menyala" saat disentuh) */
 .glass::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
   background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),rgba(255,255,255,0) 70%);
 }
 @media (hover:hover){.glass:hover::after{opacity:1}}
 .glass.lit::after{opacity:1}
-/* refraksi tepi lensa asli: Chromium desktop (peta displacement dibuat per elemen lewat JS) */
 .refract{--blur:9px}
 .refract .glass{
   -webkit-backdrop-filter:var(--lens) blur(var(--blur)) saturate(1.9) brightness(1.1);
@@ -100,9 +93,6 @@ a{color:inherit;text-decoration:none}
   .glass{background:rgba(26,26,40,.72)}
 }
 
-/* =====================================================
-   REVEAL (staggered entrance)
-===================================================== */
 .reveal{
   opacity:0;
   transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1),translate .9s cubic-bezier(.2,.8,.2,1);
@@ -112,9 +102,6 @@ a{color:inherit;text-decoration:none}
 .stage .reveal{transform:translateY(22px) scale(.97)}
 .stage .reveal.in{transform:none}
 
-/* =====================================================
-   SPLASH
-===================================================== */
 #splash{
   position:fixed;inset:0;z-index:50;display:grid;place-items:center;
   background:rgba(5,5,12,.45);
@@ -130,16 +117,12 @@ a{color:inherit;text-decoration:none}
 .enter:active{transform:scale(.96)}
 .splash-hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));font-size:12px;color:var(--ink-3);letter-spacing:.04em}
 
-/* =====================================================
-   LAYOUT + PROFILE
-===================================================== */
 .stage{
   min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:clamp(70px,11vh,110px) 16px calc(96px + env(safe-area-inset-bottom));
 }
 .col{width:min(100%,440px);display:flex;flex-direction:column;gap:16px}
 
-/* profil: tanpa box, langsung di atas background */
 .profile{
   display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:10px;
   text-shadow:0 1px 3px rgba(0,0,0,.35),0 4px 28px rgba(0,0,0,.55);
@@ -150,9 +133,6 @@ a{color:inherit;text-decoration:none}
 .handle{margin-top:5px;font-size:12.5px;color:var(--ink-2);font-weight:500}
 .bio{margin-top:12px;max-width:310px;font-size:13.5px;line-height:1.5;color:var(--ink-2);text-wrap:balance;white-space:pre-line}
 
-/* =====================================================
-   LINK BUTTONS
-===================================================== */
 .links{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px}
 .link{
   display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px 12px 12px;border-radius:24px;
@@ -196,11 +176,6 @@ a{color:inherit;text-decoration:none}
 
 .foot{text-align:center;font-size:12px;color:var(--ink-3);margin-top:6px}
 
-/* =====================================================
-   MUSIC PLAYER
-===================================================== */
-/* dock: tombol ^ di bawah tengah. Diklik → chevron hilang, pil musik "pop" keluar di tempat yang sama.
-   Pil menutup sendiri setelah 8 detik tanpa sentuhan, lalu chevron muncul lagi. */
 .dock{
   position:fixed;left:0;right:0;margin-inline:auto;z-index:6;bottom:max(14px,env(safe-area-inset-bottom));
   width:min(calc(100vw - 24px),500px);
@@ -212,7 +187,6 @@ a{color:inherit;text-decoration:none}
 }
 .peek:active{transform:scale(.88);transition-delay:0s}
 .peek svg{width:21px;height:21px}
-/* chevron hilang saat pil terbuka, muncul lagi setelah pil menutup */
 .dock.open .peek{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.3);transition:transform .3s ease,opacity .2s ease,visibility 0s .2s}
 
 .player{
@@ -227,7 +201,6 @@ a{color:inherit;text-decoration:none}
   opacity:1;visibility:visible;pointer-events:auto;transform:none;
   transition:transform 1s var(--spring),opacity .2s ease,visibility 0s;
 }
-/* isi pil muncul menyusul (blur → jelas), seperti Dynamic Island */
 .player>*{opacity:0;filter:blur(6px);transform:scale(.88);transition:opacity .15s ease,filter .15s ease,transform .15s ease}
 .dock.open .player>*{opacity:1;filter:none;transform:none;transition:opacity .4s ease .12s,filter .45s ease .12s,transform .8s var(--spring) .12s}
 .dock.open .player>:nth-child(2){transition-delay:.17s}
@@ -249,7 +222,6 @@ a{color:inherit;text-decoration:none}
 .muted .i-mute{display:block}
 .muted .i-vol{display:none}
 
-/* tumpukan kartu lagu: depan = kotak hitam, sebelum/sesudahnya mengintip di belakang */
 .deck{position:relative;flex:1;min-width:0;height:52px;isolation:isolate;touch-action:none;cursor:grab;border-radius:16px}
 .deck:active{cursor:grabbing}
 .deck:focus-visible{outline-offset:4px}
@@ -289,7 +261,6 @@ a{color:inherit;text-decoration:none}
 .playing .card[data-slot="0"] .eq i:nth-child(3){animation-delay:-.7s}
 .playing .card[data-slot="0"] .eq i:nth-child(4){animation-delay:-.2s}
 
-/* progress: garis tipis di dasar kartu, bisa di-tap / digeser */
 .seek{position:absolute;left:0;right:0;bottom:0;height:16px;display:flex;align-items:flex-end;cursor:pointer;touch-action:none}
 .seek:focus-visible{outline-offset:-2px}
 .rail{position:relative;width:100%;height:3px;background:rgba(255,255,255,.16);transition:height .2s ease}
@@ -317,9 +288,6 @@ a{color:inherit;text-decoration:none}
   .seek:hover .rail,.seeking .rail,.seek:focus-visible .rail{height:5px}
 }
 
-/* =====================================================
-   TOAST
-===================================================== */
 .toast-wrap{
   position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;
   display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px;
@@ -328,9 +296,6 @@ body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
 .toast{padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:600;text-align:center;animation:toast-in .55s cubic-bezier(.2,1.3,.4,1) both}
 .toast.out{animation:toast-out .35s ease forwards}
 
-/* =====================================================
-   KEYFRAMES
-===================================================== */
 @keyframes float{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(7vmax,5vmax,0) scale(1.16)}}
 @keyframes breathe{0%,100%{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 0 rgba(255,255,255,.22),0 22px 50px -20px rgba(0,0,0,.6)}50%{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 14px rgba(255,255,255,0),0 22px 50px -20px rgba(0,0,0,.6)}}
 @keyframes ripple{to{transform:translate(-50%,-50%) scale(var(--s,20));opacity:0}}
@@ -345,14 +310,12 @@ body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
 </head>
 
 <body>
-<!-- Peta refraksi lensa dibuat otomatis oleh JS (Chromium desktop) -->
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs id="lensDefs"></defs></svg>
 
 <div class="bg" id="bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div></div>
 <div class="shade" aria-hidden="true"></div>
 <div class="glow" id="glow" aria-hidden="true"></div>
 
-<!-- Splash: dibutuhkan browser agar musik boleh autoplay -->
 <div id="splash">
   <button class="enter glass" id="enter" type="button"><span id="enterText">klik untuk masuk</span></button>
   <div class="splash-hint">musik akan diputar</div>
@@ -374,7 +337,6 @@ body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
   </div>
 </main>
 
-<!-- Dock musik: tombol ^ (chevron). Diklik → chevron hilang, pil musik "pop" keluar -->
 <div class="dock reveal" id="dock" style="--i:6">
   <aside class="player glass" id="player" aria-label="Pemutar musik" inert>
     <div class="ctrl">
@@ -386,7 +348,6 @@ body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
       <button class="btn" id="next" type="button" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24"><path d="M13 6.2v11.6a.6.6 0 0 0 .95.5l7.55-5.8a.6.6 0 0 0 0-1l-7.55-5.8a.6.6 0 0 0-.95.5zM3 6.2v11.6a.6.6 0 0 0 .95.5l7.55-5.8a.6.6 0 0 0 0-1L3.95 5.7a.6.6 0 0 0-.95.5z"/></svg></button>
     </div>
 
-    <!-- kartu lagu dibuat otomatis dari music.json · geser ke atas = berikutnya, ke bawah = sebelumnya -->
     <div class="deck" id="deck" tabindex="0" role="group" aria-label="Daftar lagu. Geser ke atas untuk lagu berikutnya, ke bawah untuk sebelumnya"></div>
 
     <div class="tail">
@@ -408,22 +369,17 @@ body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
 (() => {
 'use strict';
 
-/* =====================================================
-   ✏️  CONFIG — ubah di sini saja
-===================================================== */
 const CONFIG = {
   name:   'Nataza',
   handle: '@nataza',
-  avatar: '',                 // URL foto profil (kosong = otomatis huruf inisial)
-  bio:    'Web Developer · Frontend & Backend\nAlways building something.',   // teks statis; \n = ganti baris
+  avatar: '',
+  bio:    'Web Developer · Frontend & Backend\nAlways building something.',
 
   background: {
-    // Isi dengan URL / path file: .mp4 .webm (autoplay, loop, muted) · .gif · .png · .jpg · .webp
-    // Contoh: 'bg.mp4' atau 'https://…/wallpaper.gif'. Kosong = animasi aurora.
     src: '',
-    poster: '',               // opsional: gambar sementara saat video loading
-    dim: 0.35,                // 0–1, gelapkan background biar teks tetap kebaca
-    blur: 0                   // px, blur ekstra pada background (0 = mati)
+    poster: '',
+    dim: 0.35,
+    blur: 0
   },
 
   splash: { enabled: true, text: 'klik untuk masuk' },
@@ -432,33 +388,11 @@ const CONFIG = {
     autoplay: true,
     volume: 0.6,
 
-    // Daftar lagu dibaca dari file JSON (lihat music.json). Pilih salah satu:
-    //  · 'music.json'  → kalau file-nya satu folder/repo dengan index.html (mis. GitHub Pages)
-    //  · 'https://raw.githubusercontent.com/USERNAME/REPO/main/music.json'
     url: 'music.json',
 
-    // Cadangan kalau JSON gagal dimuat (format sama: { title, artist, cover, mp3 }). Boleh dikosongkan.
     fallback: []
   },
 
-  // ╔══════════════════════════════════════════════════════════════════╗
-  // ║  📘 TUTORIAL — MENAMBAH BOX LINK BARU                              ║
-  // ╚══════════════════════════════════════════════════════════════════╝
-  //  1) Salin satu blok { ... } di bawah (mis. blok Sociabuzz).
-  //  2) Tempel tepat di bawahnya. Antar blok WAJIB dipisah koma ( , ).
-  //  3) Ubah isinya:
-  //       label  → judul besar di box
-  //       sub    → teks kecil di bawah judul
-  //       action → 'open' = buka link di tab baru
-  //                'copy' = salin teks ke clipboard (cocok untuk username Discord, no. rekening, dll.)
-  //       value  → URL (kalau 'open') atau teks yang disalin (kalau 'copy')
-  //       icon   → 'discord' · 'github' · 'instagram' · 'heart' · 'link'
-  //       img    → (opsional) URL gambar untuk mengganti ikon. Kalau gagal dimuat, ikon bawaan dipakai
-  //       brand  → warna kotak ikon (warna / gradient CSS)
-  //       glow   → warna cahaya saat box di-hover / disentuh (rgba)
-  //  4) Mau ikon baru? Cari  const ICON = {  lalu tambah satu baris:
-  //         namaikon: '<svg viewBox="0 0 24 24" ...>...</svg>',
-  //     lalu pakai di blok:  icon: 'namaikon'   (tanpa icon → otomatis ikon 'link')
   //  Contoh lengkap:
   //     { label: 'TikTok', sub: '@username', action: 'open', value: 'https://tiktok.com/@username',
   //       icon: 'link', brand: 'linear-gradient(145deg,#25f4ee,#fe2c55)', glow: 'rgba(254,44,85,.5)' },
@@ -475,9 +409,6 @@ const CONFIG = {
   ]
 };
 
-/* =====================================================
-   HELPERS
-===================================================== */
 const $  = (s, r = document) => r.querySelector(s);
 const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -485,12 +416,11 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer  = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const root = document.documentElement;
 
-/* spring ala Dynamic Island → dipakai sebagai easing CSS lewat linear(); fallback: cubic-bezier overshoot */
 (function springEasing() {
   if (!(window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)'))) return;
   const z = .55, w = 14, n = 50, wd = w * Math.sqrt(1 - z * z), pts = [];
   for (let i = 0; i <= n; i++) {
-    const t = i / n;                                    // 0..1 detik
+    const t = i / n;
     const x = 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
     pts.push(i === n ? 1 : +x.toFixed(4));
   }
@@ -508,9 +438,6 @@ const ICON = {
   copy:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
 };
 
-/* =====================================================
-   TOAST + CLIPBOARD
-===================================================== */
 function toast(msg, ms = 2600) {
   const t = mk('div', 'toast glass', msg);
   $('#toasts').append(t);
@@ -527,9 +454,6 @@ async function copyText(text) {
   }
 }
 
-/* =====================================================
-   FEATURE FLAGS
-===================================================== */
 (function detectRefraction() {
   const brands = (navigator.userAgentData && navigator.userAgentData.brands || []).map(b => b.brand);
   const ua = navigator.userAgent;
@@ -537,12 +461,6 @@ async function copyText(text) {
   if (chromium && finePointer && !reduceMotion) root.classList.add('refract');
 })();
 
-/* =====================================================
-   LENS REFRAKSI (Chromium desktop)
-   Tiap elemen .glass dapat peta displacement sendiri: hanya area tepi (bezel)
-   yang membelokkan background, tengahnya tetap jernih — seperti kaca cembung iOS.
-   Safari/iOS tidak mendukung SVG di backdrop-filter, jadi di sana dipakai kaca CSS biasa.
-===================================================== */
 const lens = (() => {
   const NS = 'http://www.w3.org/2000/svg', defs = $('#lensDefs'), maps = new Map();
   let seq = 0;
@@ -557,13 +475,13 @@ const lens = (() => {
     for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
       const x = (i + .5) / sc - hx, y = (j + .5) / sc - hy;
       const qx = Math.abs(x) - ix, qy = Math.abs(y) - iy;
-      const d = -(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r);   // jarak ke tepi (px, ≥0 di dalam)
+      const d = -(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r);
       let nx = 0, ny = 0;
       if (d < bezel) {
         if (qx > 0 && qy > 0) { const L = Math.hypot(qx, qy) || 1; nx = Math.sign(x) * qx / L; ny = Math.sign(y) * qy / L; }
         else if (qx > qy) nx = Math.sign(x); else ny = Math.sign(y);
-        const t = 1 - Math.max(d, 0) / bezel, m = t * t * (3 - 2 * t);      // 1 di tepi → 0 di dalam
-        nx *= -m; ny *= -m;                                                  // ambil warna dari arah dalam
+        const t = 1 - Math.max(d, 0) / bezel, m = t * t * (3 - 2 * t);
+        nx *= -m; ny *= -m;
       }
       const k = (j * cw + i) * 4;
       px[k] = 128 + nx * 127; px[k + 1] = 128 + ny * 127; px[k + 2] = 128; px[k + 3] = 255;
@@ -610,9 +528,6 @@ const lens = (() => {
   return { attach };
 })();
 
-/* =====================================================
-   BACKGROUND (gif / png / jpg / mp4 / webm)
-===================================================== */
 let bgVideo = null;
 (function setupBackground() {
   const cfg = CONFIG.background || {};
@@ -645,9 +560,6 @@ let bgVideo = null;
   $('#bg').append(node);
 })();
 
-/* =====================================================
-   PROFILE
-===================================================== */
 (function setupProfile() {
   const n = CONFIG.name || 'Nama';
   document.title = `${n} — Links`;
@@ -661,18 +573,14 @@ let bgVideo = null;
   img.onerror = () => { img.onerror = null; img.src = initial(); };
   img.src = CONFIG.avatar || initial();
 
-  // bio: teks statis
   const bio = Array.isArray(CONFIG.bio) ? CONFIG.bio.join(' · ') : (CONFIG.bio || '');
   $('#bio').textContent = bio;
   if (!bio) $('#bio').hidden = true;
 })();
 
-/* =====================================================
-   LIQUID CLICK EFFECT
-===================================================== */
 function liquidClick(a, e) {
   const r = a.getBoundingClientRect();
-  const kb = e.detail === 0;                         // klik dari keyboard
+  const kb = e.detail === 0;
   const x = kb ? r.width / 2  : e.clientX - r.left;
   const y = kb ? r.height / 2 : e.clientY - r.top;
 
@@ -692,7 +600,7 @@ function liquidClick(a, e) {
 }
 
 function onLink(e, a, l) {
-  if (l.action === 'open' && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return; // biarkan perilaku bawaan
+  if (l.action === 'open' && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return;
   e.preventDefault();
   liquidClick(a, e);
   setTimeout(async () => {
@@ -715,7 +623,7 @@ function onLink(e, a, l) {
     a.setAttribute('aria-label', open ? `Buka ${l.label}` : `Salin ${l.label}`);
 
     const ico = mk('span', 'ico'); ico.style.background = l.brand || 'rgba(255,255,255,.15)'; ico.innerHTML = ICON[l.icon] || ICON.link;
-    if (l.img) {                       // ikon dari gambar; kalau gagal dimuat, tetap pakai ikon bawaan
+    if (l.img) {
       const im = new Image(); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
       im.onload = () => { ico.innerHTML = ''; ico.append(im); ico.classList.add('has-img'); };
       im.src = l.img;
@@ -731,14 +639,10 @@ function onLink(e, a, l) {
   foot.textContent = `© ${new Date().getFullYear()} ${CONFIG.name}`;
 })();
 
-/* =====================================================
-   MUSIC PLAYER  (dock ^ · tumpukan kartu · daftar lagu dari music.json)
-===================================================== */
 const playerReady = (async function setupPlayer() {
   const M = CONFIG.music || {};
   const dock = $('#dock'), box = $('#player'), peek = $('#peek'), deck = $('#deck');
 
-  // terima beberapa nama field supaya JSON-nya fleksibel
   const norm = t => t && ({
     title:  t.title || t.name || '',
     artist: Array.isArray(t.artist || t.artists) ? (t.artist || t.artists).join(', ') : (t.artist || t.artists || ''),
@@ -766,8 +670,7 @@ const playerReady = (async function setupPlayer() {
 
   let idx = 0, open = false, dragging = false, dragP = 0, raf = 0, errStreak = 0;
 
-  /* ---------- buka / tutup: ^ → pil "pop" keluar, tutup sendiri setelah 8 detik ---------- */
-  const IDLE_MS = 8000;            // pil menutup sendiri setelah 8 detik tanpa sentuhan
+  const IDLE_MS = 8000;
   let idleT = 0;
   function armIdle() {
     clearTimeout(idleT);
@@ -787,8 +690,6 @@ const playerReady = (async function setupPlayer() {
   document.addEventListener('pointerdown', e => { if (open && !dock.contains(e.target)) setOpen(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && open) { setOpen(false); peek.focus(); } });
 
-  /* ---------- tumpukan kartu ---------- */
-  // slot: '0' depan · '1' berikutnya (mengintip di atas) · '-1' sebelumnya (mengintip di bawah) · 'h' tersembunyi di belakang
   const SLOT = {
     '0':  { t: 'none',                              z: 3, o: 1 },
     '1':  { t: 'translateY(-7px) scale(.93,.9)',    z: 2, o: 1 },
@@ -817,7 +718,7 @@ const playerReady = (async function setupPlayer() {
     return c;
   });
 
-  function showCover(c) {                               // cover dimuat saat kartu mulai terlihat
+  function showCover(c) {
     if (!c._cover || c._shown) return;
     c._shown = true;
     c._cv.style.backgroundImage = `url("${c._cover.replace(/"/g, '%22')}")`;
@@ -832,7 +733,6 @@ const playerReady = (async function setupPlayer() {
     });
   }
 
-  // kartu depan "loncat" ke atas (dir=+1) / bawah (dir=-1), lalu pindah ke belakang tumpukan
   function fly(card, dir, y0) {
     if (reduceMotion) { card.classList.remove('fly'); return; }
     card.getAnimations().forEach(a => a.cancel());
@@ -846,17 +746,15 @@ const playerReady = (async function setupPlayer() {
     a.onfinish = a.oncancel = () => card.classList.remove('fly');
   }
 
-  // dir: +1 berikutnya (swipe atas) · -1 sebelumnya (swipe bawah)
   function go(dir, fromY = 0) {
     if (N < 2) return;
     const old = cards[idx];
-    old.classList.add('fly');                           // matikan transition CSS, animasi WAAPI yang pegang
+    old.classList.add('fly');
     load(idx + dir, true);
     applySlots();
     fly(old, dir, fromY);
   }
 
-  /* ---------- swipe / wheel / keyboard pada tumpukan ---------- */
   let sw = null;
   const SPAN = 40;
   deck.addEventListener('pointerdown', e => {
@@ -879,7 +777,7 @@ const playerReady = (async function setupPlayer() {
     const commit = !cancel && (Math.abs(dy) > 34 || (v > .45 && Math.abs(dy) > 14));
     const y = clamp(dy * .6, -SPAN, SPAN);
     if (commit) { card.classList.add('fly'); card.classList.remove('drag'); card.style.transform = ''; go(dy < 0 ? 1 : -1, y); }
-    else { card.classList.remove('drag'); card.style.transform = ''; }   // balik ke posisi dengan spring
+    else { card.classList.remove('drag'); card.style.transform = ''; }
   };
   deck.addEventListener('pointerup', e => endSwipe(e, false));
   deck.addEventListener('pointercancel', e => endSwipe(e, true));
@@ -890,7 +788,7 @@ const playerReady = (async function setupPlayer() {
     const now = performance.now();
     if (N < 2 || now < wheelLock || Math.abs(e.deltaY) < 8) return;
     wheelLock = now + 520;
-    go(e.deltaY < 0 ? 1 : -1);                          // scroll ke atas = loncat ke atas = berikutnya
+    go(e.deltaY < 0 ? 1 : -1);
   }, { passive: false });
   deck.addEventListener('keydown', e => {
     if (e.target !== deck) return;
@@ -898,7 +796,6 @@ const playerReady = (async function setupPlayer() {
     if (e.key === 'ArrowDown') { e.preventDefault(); go(-1); }
   });
 
-  /* ---------- progress ---------- */
   function paint(forceP) {
     const sk = cards[idx]._seek, d = audio.duration;
     const p = forceP ?? (d ? audio.currentTime / d : 0);
@@ -954,7 +851,6 @@ const playerReady = (async function setupPlayer() {
     if (N > 1 && ++errStreak < N) go(1);
   });
 
-  // seek: drag / tap / keyboard (aktif di kartu depan)
   function bindSeek(seek) {
     const pFromEvent = e => { const r = seek.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); };
     seek.addEventListener('pointerdown', e => {
@@ -987,7 +883,7 @@ const playerReady = (async function setupPlayer() {
     async start() {
       if (!M.autoplay) return;
       try { await audio.play(); }
-      catch {                                         // diblokir browser → mulai di interaksi pertama
+      catch {
         const evs = ['pointerdown', 'keydown', 'touchend'];
         const once = () => { audio.play().catch(() => {}); evs.forEach(ev => removeEventListener(ev, once)); };
         evs.forEach(ev => addEventListener(ev, once, { passive: true }));
@@ -996,9 +892,6 @@ const playerReady = (async function setupPlayer() {
   };
 })();
 
-/* =====================================================
-   ENTER / SPLASH
-===================================================== */
 let entered = false;
 function enter() {
   if (entered) return; entered = true;
@@ -1017,9 +910,6 @@ if (CONFIG.splash.enabled) {
   requestAnimationFrame(() => requestAnimationFrame(enter));
 }
 
-/* =====================================================
-   POINTER EFFECTS: kilau kaca + tilt + cursor glow
-===================================================== */
 if (finePointer) {
   const glow = $('#glow');
   let raf = 0, px = 0, py = 0;
@@ -1039,7 +929,6 @@ if (finePointer) {
   }, { passive: true });
 
 }
-/* iOS: kaca "menyala" di titik sentuhan selama ditekan */
 document.addEventListener('pointerdown', e => {
   const g = e.target.closest && e.target.closest('.glass');
   if (!g) return;
@@ -1051,7 +940,6 @@ document.addEventListener('pointerdown', e => {
   addEventListener('pointerup', off); addEventListener('pointercancel', off);
 }, { passive: true });
 
-/* pasang lensa refraksi ke semua kaca yang sudah ada */
 document.querySelectorAll('.glass').forEach(lens.attach);
 })();
 </script>
