@@ -20,6 +20,8 @@
   --ink-2:rgba(255,255,255,.74);
   --ink-3:rgba(255,255,255,.52);
   --blur:16px;
+  --spring:cubic-bezier(.2,1.35,.3,1);   /* diganti spring asli lewat JS kalau browser mendukung linear() */
+  --lens:brightness(1);
   --dim:.35;
   --glass-bg:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.07) 38%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.13) 100%);
 }
@@ -59,37 +61,40 @@ a{color:inherit;text-decoration:none}
 .glow.on{opacity:1}
 
 /* =====================================================
-   LIQUID GLASS
+   LIQUID GLASS  (gaya iOS: kaca bening, tepi berkilau, refraksi lensa)
 ===================================================== */
 .glass{
   position:relative;
-  background:var(--glass-bg);
-  -webkit-backdrop-filter:blur(var(--blur)) saturate(1.8) brightness(1.08);
-  backdrop-filter:blur(var(--blur)) saturate(1.8) brightness(1.08);
+  background:linear-gradient(180deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.12) 100%);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(1.9) brightness(1.1);
+  backdrop-filter:blur(var(--blur)) saturate(1.9) brightness(1.1);
   box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.55),
-    inset 0 -1px 1px rgba(255,255,255,.12),
-    inset 0 0 26px rgba(255,255,255,.05),
+    inset 2px 2px 2px -1px rgba(255,255,255,.6),
+    inset -2px -2px 2px -1px rgba(255,255,255,.38),
+    inset 0 0 24px rgba(255,255,255,.06),
+    inset 0 -12px 20px -14px rgba(255,255,255,.22),
     0 22px 50px -20px rgba(0,0,0,.6),
     0 2px 8px rgba(0,0,0,.2);
 }
 /* specular edge */
 .glass::before{
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
-  background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.06) 38%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.5));
+  background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.06) 38%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.55));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
 }
-/* light that follows the pointer */
+/* cahaya yang mengikuti kursor / jari (iOS: kaca "menyala" saat disentuh) */
 .glass::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
-  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.26),rgba(255,255,255,0) 70%);
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),rgba(255,255,255,0) 70%);
 }
-.glass:hover::after{opacity:1}
-/* real refraction: desktop Chromium only (class is set from JS) */
+@media (hover:hover){.glass:hover::after{opacity:1}}
+.glass.lit::after{opacity:1}
+/* refraksi tepi lensa asli: Chromium desktop (peta displacement dibuat per elemen lewat JS) */
+.refract{--blur:9px}
 .refract .glass{
-  -webkit-backdrop-filter:url(#liquid) blur(var(--blur)) saturate(1.8) brightness(1.08);
-  backdrop-filter:url(#liquid) blur(var(--blur)) saturate(1.8) brightness(1.08);
+  -webkit-backdrop-filter:var(--lens) blur(var(--blur)) saturate(1.9) brightness(1.1);
+  backdrop-filter:var(--lens) blur(var(--blur)) saturate(1.9) brightness(1.1);
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .glass{background:rgba(26,26,40,.72)}
@@ -141,7 +146,7 @@ a{color:inherit;text-decoration:none}
 ===================================================== */
 .stage{
   min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:clamp(70px,11vh,110px) 16px calc(132px + env(safe-area-inset-bottom));
+  padding:clamp(70px,11vh,110px) 16px calc(96px + env(safe-area-inset-bottom));
 }
 .col{width:min(100%,440px);display:flex;flex-direction:column;gap:16px}
 
@@ -169,9 +174,10 @@ a{color:inherit;text-decoration:none}
 .link:hover{
   transform:translateY(-3px) scale(1.015);
   box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.6),
-    inset 0 -1px 1px rgba(255,255,255,.14),
-    inset 0 0 26px rgba(255,255,255,.07),
+    inset 2px 2px 2px -1px rgba(255,255,255,.7),
+    inset -2px -2px 2px -1px rgba(255,255,255,.45),
+    inset 0 0 26px rgba(255,255,255,.08),
+    inset 0 -12px 20px -14px rgba(255,255,255,.26),
     0 22px 56px -16px var(--glow),
     0 2px 8px rgba(0,0,0,.2);
 }
@@ -202,20 +208,38 @@ a{color:inherit;text-decoration:none}
 /* =====================================================
    MUSIC PLAYER
 ===================================================== */
-/* pil kaca kecil di bawah, selalu di tengah. Muncul berkala seperti notifikasi. */
+/* dock: tombol ^ di bawah tengah. Diklik → pil musik "pop" keluar ala Dynamic Island. */
+.dock{
+  position:fixed;left:0;right:0;margin-inline:auto;z-index:6;bottom:max(14px,env(safe-area-inset-bottom));
+  width:min(calc(100vw - 24px),500px);
+  display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;
+}
+.peek{
+  pointer-events:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
+  transition:transform .45s var(--spring);
+}
+.peek:active{transform:scale(.88)}
+.peek svg{width:21px;height:21px;transition:transform 1s var(--spring)}
+.dock.open .peek svg{transform:rotate(180deg)}
+
 .player{
-  --blur:22px;
-  position:fixed;left:0;right:0;margin-inline:auto;bottom:max(14px,env(safe-area-inset-bottom));z-index:6;
-  width:min(calc(100vw - 24px),500px);padding:8px 10px;border-radius:999px;
-  display:flex;align-items:center;gap:6px;
-  opacity:0;visibility:hidden;transform:translate3d(0,42px,0) scale(.9);transform-origin:50% 100%;
-  transition:transform .55s cubic-bezier(.55,0,.8,.45),opacity .4s ease,visibility 0s .55s;
+  width:100%;padding:8px 10px;border-radius:999px;display:flex;align-items:center;gap:6px;
+  transform-origin:50% 100%;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate3d(0,54px,0) scale(.24,.42);
+  transition:transform .3s cubic-bezier(.5,0,.75,0),opacity .2s ease .05s,visibility 0s .3s;
 }
-.player.show{
-  opacity:1;visibility:visible;transform:none;
-  transition:transform .95s cubic-bezier(.2,1.35,.3,1),opacity .35s ease,visibility 0s;
+.dock.open .player{
+  opacity:1;visibility:visible;pointer-events:auto;transform:none;
+  transition:transform 1s var(--spring),opacity .2s ease,visibility 0s;
 }
-.ctrl{display:flex;align-items:center;flex:none}
+/* isi pil muncul menyusul (blur → jelas), seperti Dynamic Island */
+.player>*{opacity:0;filter:blur(6px);transform:scale(.88);transition:opacity .15s ease,filter .15s ease,transform .15s ease}
+.dock.open .player>*{opacity:1;filter:none;transform:none;transition:opacity .4s ease .12s,filter .45s ease .12s,transform .8s var(--spring) .12s}
+.dock.open .player>:nth-child(2){transition-delay:.17s}
+.dock.open .player>:nth-child(3){transition-delay:.22s}
+
+.ctrl,.tail{display:flex;align-items:center;flex:none}
 .btn{
   width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;
   transition:background .25s,transform .35s cubic-bezier(.3,1.5,.5,1);
@@ -231,13 +255,29 @@ a{color:inherit;text-decoration:none}
 .muted .i-mute{display:block}
 .muted .i-vol{display:none}
 
-/* kotak gelap "sedang diputar" */
-.now{
-  position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:10px;overflow:hidden;
+/* tumpukan kartu lagu: depan = kotak hitam, sebelum/sesudahnya mengintip di belakang */
+.deck{position:relative;flex:1;min-width:0;height:52px;isolation:isolate;touch-action:none;cursor:grab;border-radius:16px}
+.deck:active{cursor:grabbing}
+.deck:focus-visible{outline-offset:4px}
+.card{
+  position:absolute;inset:0;display:flex;align-items:center;gap:10px;overflow:hidden;
   padding:6px 12px 10px 6px;border-radius:16px;
-  background:rgba(9,9,22,.74);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 6px 18px -8px rgba(0,0,0,.6);
+  background:linear-gradient(180deg,#171730,#0b0b19);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 0 60px rgba(255,255,255,0),0 8px 18px -10px rgba(0,0,0,.7);
+  z-index:1;opacity:0;pointer-events:none;transform:translateY(0) scale(.86);
+  transition:transform 1s var(--spring),opacity .35s ease,box-shadow .35s ease;
+  will-change:transform;
 }
+.card[data-slot="0"]{z-index:3;opacity:1;transform:none;pointer-events:auto}
+.card[data-slot="1"],.card[data-slot="-1"]{
+  z-index:2;opacity:1;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 0 0 60px rgba(140,140,255,.14),0 8px 18px -10px rgba(0,0,0,.7);
+}
+.card[data-slot="1"]{transform:translateY(-7px) scale(.93,.9)}
+.card[data-slot="-1"]{transform:translateY(7px) scale(.93,.9)}
+.card.drag,.card.fly{transition:none}
+.card.fly{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 18px 28px -10px rgba(0,0,0,.7)}
+
 .cover{
   position:relative;flex:none;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;
   background:#8a5bff center/cover no-repeat linear-gradient(145deg,#ff6b8b,#c35bff 55%,#5b6cff);
@@ -250,12 +290,12 @@ a{color:inherit;text-decoration:none}
 .artist{font-size:12px;line-height:1.25;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:13px;flex:none}
 .eq i{width:2.5px;height:100%;background:#fff;border-radius:2px;transform-origin:bottom;transform:scaleY(.22);opacity:.5;transition:opacity .3s}
-.playing .eq i{opacity:.95;animation:eq 1s ease-in-out infinite}
-.playing .eq i:nth-child(2){animation-delay:-.4s}
-.playing .eq i:nth-child(3){animation-delay:-.7s}
-.playing .eq i:nth-child(4){animation-delay:-.2s}
+.playing .card[data-slot="0"] .eq i{opacity:.95;animation:eq 1s ease-in-out infinite}
+.playing .card[data-slot="0"] .eq i:nth-child(2){animation-delay:-.4s}
+.playing .card[data-slot="0"] .eq i:nth-child(3){animation-delay:-.7s}
+.playing .card[data-slot="0"] .eq i:nth-child(4){animation-delay:-.2s}
 
-/* progress: garis tipis di dasar kotak, bisa di-tap / digeser */
+/* progress: garis tipis di dasar kartu, bisa di-tap / digeser */
 .seek{position:absolute;left:0;right:0;bottom:0;height:16px;display:flex;align-items:flex-end;cursor:pointer;touch-action:none}
 .seek:focus-visible{outline-offset:-2px}
 .rail{position:relative;width:100%;height:3px;background:rgba(255,255,255,.16);transition:height .2s ease}
@@ -267,7 +307,8 @@ a{color:inherit;text-decoration:none}
   .btn{width:32px;height:32px}
   .btn svg{width:18px;height:18px}
   .btn.main svg{width:21px;height:21px}
-  .now{gap:8px;padding-right:10px}
+  .deck{height:50px}
+  .card{gap:8px;padding-right:10px}
   .cover{width:34px;height:34px}
 }
 
@@ -275,9 +316,10 @@ a{color:inherit;text-decoration:none}
    TOAST
 ===================================================== */
 .toast-wrap{
-  position:fixed;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));z-index:20;
+  position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;
   display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px;
 }
+body.player-open .toast-wrap{bottom:calc(150px + env(safe-area-inset-bottom))}
 .toast{padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:600;text-align:center;animation:toast-in .55s cubic-bezier(.2,1.3,.4,1) both}
 .toast.out{animation:toast-out .35s ease forwards}
 
@@ -298,14 +340,8 @@ a{color:inherit;text-decoration:none}
 </head>
 
 <body>
-<!-- Filter refraksi (dipakai backdrop-filter di Chromium desktop) -->
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-  <filter id="liquid" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="n"/>
-    <feGaussianBlur in="n" stdDeviation="1.5" result="nb"/>
-    <feDisplacementMap in="SourceGraphic" in2="nb" scale="22" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-</svg>
+<!-- Peta refraksi lensa dibuat otomatis oleh JS (Chromium desktop) -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs id="lensDefs"></defs></svg>
 
 <div class="bg" id="bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div></div>
 <div class="shade" aria-hidden="true"></div>
@@ -340,34 +376,33 @@ a{color:inherit;text-decoration:none}
   </div>
 </main>
 
-<!-- Pemutar musik: pil kecil di bawah tengah, muncul berkala -->
-<aside class="player glass" id="player" aria-label="Pemutar musik">
-  <div class="ctrl">
-    <button class="btn" id="prev" type="button" aria-label="Lagu sebelumnya"><svg viewBox="0 0 24 24"><path d="M11 6.2v11.6a.6.6 0 0 1-.95.5L2.5 12.5a.6.6 0 0 1 0-1l7.55-5.8a.6.6 0 0 1 .95.5zM21 6.2v11.6a.6.6 0 0 1-.95.5L12.5 12.5a.6.6 0 0 1 0-1l7.55-5.8a.6.6 0 0 1 .95.5z"/></svg></button>
-    <button class="btn main" id="play" type="button" aria-label="Putar">
-      <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
-      <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 4.5h3.4v15H7zM13.6 4.5H17v15h-3.4z"/></svg>
-    </button>
-    <button class="btn" id="next" type="button" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24"><path d="M13 6.2v11.6a.6.6 0 0 0 .95.5l7.55-5.8a.6.6 0 0 0 0-1l-7.55-5.8a.6.6 0 0 0-.95.5zM3 6.2v11.6a.6.6 0 0 0 .95.5l7.55-5.8a.6.6 0 0 0 0-1L3.95 5.7a.6.6 0 0 0-.95.5z"/></svg></button>
-  </div>
-
-  <div class="now">
-    <div class="cover" id="cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg></div>
-    <div class="meta">
-      <span class="title" id="title">—</span>
-      <div class="artist" id="artist"></div>
+<!-- Dock musik: tombol ^ (chevron). Diklik → pil musik "pop" keluar -->
+<div class="dock reveal" id="dock" style="--i:6">
+  <aside class="player glass" id="player" aria-label="Pemutar musik" inert>
+    <div class="ctrl">
+      <button class="btn" id="prev" type="button" aria-label="Lagu sebelumnya"><svg viewBox="0 0 24 24"><path d="M11 6.2v11.6a.6.6 0 0 1-.95.5L2.5 12.5a.6.6 0 0 1 0-1l7.55-5.8a.6.6 0 0 1 .95.5zM21 6.2v11.6a.6.6 0 0 1-.95.5L12.5 12.5a.6.6 0 0 1 0-1l7.55-5.8a.6.6 0 0 1 .95.5z"/></svg></button>
+      <button class="btn main" id="play" type="button" aria-label="Putar">
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 4.5h3.4v15H7zM13.6 4.5H17v15h-3.4z"/></svg>
+      </button>
+      <button class="btn" id="next" type="button" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24"><path d="M13 6.2v11.6a.6.6 0 0 0 .95.5l7.55-5.8a.6.6 0 0 0 0-1l-7.55-5.8a.6.6 0 0 0-.95.5zM3 6.2v11.6a.6.6 0 0 0 .95.5l7.55-5.8a.6.6 0 0 0 0-1L3.95 5.7a.6.6 0 0 0-.95.5z"/></svg></button>
     </div>
-    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="rail"><div class="fill"></div></div>
-    </div>
-  </div>
 
-  <button class="btn" id="mute" type="button" aria-label="Bisukan">
-    <svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <svg class="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <!-- kartu lagu dibuat otomatis dari music.json · geser ke atas = berikutnya, ke bawah = sebelumnya -->
+    <div class="deck" id="deck" tabindex="0" role="group" aria-label="Daftar lagu. Geser ke atas untuk lagu berikutnya, ke bawah untuk sebelumnya"></div>
+
+    <div class="tail">
+      <button class="btn" id="mute" type="button" aria-label="Bisukan">
+        <svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <button class="peek glass" id="peek" type="button" aria-label="Buka pemutar musik" aria-expanded="false" aria-controls="player">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
   </button>
-</aside>
+</div>
 
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
@@ -408,21 +443,38 @@ const CONFIG = {
     url: 'music.json',
 
     // Cadangan kalau JSON gagal dimuat (format sama: { title, artist, cover, mp3 }). Boleh dikosongkan.
-    fallback: [],
-
-    // Player tampil sebagai pil kecil di bawah tengah.
-    // every = jeda antar kemunculan (ms), stay = lama tampil (ms). enabled:false = player selalu terlihat.
-    notify: { enabled: true, every: 7000, stay: 4500 }
+    fallback: []
   },
 
+  // ╔══════════════════════════════════════════════════════════════════╗
+  // ║  📘 TUTORIAL — MENAMBAH BOX LINK BARU                              ║
+  // ╚══════════════════════════════════════════════════════════════════╝
+  //  1) Salin satu blok { ... } di bawah (mis. blok Sociabuzz).
+  //  2) Tempel tepat di bawahnya. Antar blok WAJIB dipisah koma ( , ).
+  //  3) Ubah isinya:
+  //       label  → judul besar di box
+  //       sub    → teks kecil di bawah judul
+  //       action → 'open' = buka link di tab baru
+  //                'copy' = salin teks ke clipboard (cocok untuk username Discord, no. rekening, dll.)
+  //       value  → URL (kalau 'open') atau teks yang disalin (kalau 'copy')
+  //       icon   → 'discord' · 'github' · 'instagram' · 'heart' · 'link'
+  //       brand  → warna kotak ikon (warna / gradient CSS)
+  //       glow   → warna cahaya saat box di-hover / disentuh (rgba)
+  //  4) Mau ikon baru? Cari  const ICON = {  lalu tambah satu baris:
+  //         namaikon: '<svg viewBox="0 0 24 24" ...>...</svg>',
+  //     lalu pakai di blok:  icon: 'namaikon'   (tanpa icon → otomatis ikon 'link')
+  //  Contoh lengkap:
+  //     { label: 'TikTok', sub: '@username', action: 'open', value: 'https://tiktok.com/@username',
+  //       icon: 'link', brand: 'linear-gradient(145deg,#25f4ee,#fe2c55)', glow: 'rgba(254,44,85,.5)' },
   links: [
-    // action: 'copy' → salin value ke clipboard · 'open' → buka value di tab baru
     { label: 'Discord',   sub: '@username',           action: 'copy', value: 'username',                       icon: 'discord',
       brand: 'linear-gradient(145deg,#6d79ff,#4752c4)', glow: 'rgba(88,101,242,.6)' },
     { label: 'GitHub',    sub: 'github.com/username', action: 'open', value: 'https://github.com/username',    icon: 'github',
       brand: 'linear-gradient(145deg,#343b45,#0d1117)', glow: 'rgba(255,255,255,.3)' },
     { label: 'Instagram', sub: '@username',           action: 'open', value: 'https://instagram.com/username', icon: 'instagram',
-      brand: 'radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)', glow: 'rgba(214,36,159,.55)' }
+      brand: 'radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)', glow: 'rgba(214,36,159,.55)' },
+    { label: 'Sociabuzz', sub: 'Dukung aku · traktir kopi', action: 'open', value: 'https://sociabuzz.com/username', icon: 'heart',
+      brand: 'linear-gradient(145deg,#ffb15b,#ff4f81)', glow: 'rgba(255,95,120,.55)' }
   ]
 };
 
@@ -436,7 +488,22 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer  = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const root = document.documentElement;
 
+/* spring ala Dynamic Island → dipakai sebagai easing CSS lewat linear(); fallback: cubic-bezier overshoot */
+(function springEasing() {
+  if (!(window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)'))) return;
+  const z = .55, w = 14, n = 50, wd = w * Math.sqrt(1 - z * z), pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;                                    // 0..1 detik
+    const x = 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+    pts.push(i === n ? 1 : +x.toFixed(4));
+  }
+  root.style.setProperty('--spring', `linear(${pts.join(',')})`);
+})();
+
 const ICON = {
+  heart:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  link:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.43"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>',
+  note:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg>',
   discord:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>',
   github:    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
   instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>',
@@ -450,6 +517,7 @@ const ICON = {
 function toast(msg, ms = 2600) {
   const t = mk('div', 'toast glass', msg);
   $('#toasts').append(t);
+  lens.attach(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, ms);
 }
 async function copyText(text) {
@@ -470,6 +538,79 @@ async function copyText(text) {
   const ua = navigator.userAgent;
   const chromium = brands.some(b => /Chromium/i.test(b)) || (/Chrome\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua));
   if (chromium && finePointer && !reduceMotion) root.classList.add('refract');
+})();
+
+/* =====================================================
+   LENS REFRAKSI (Chromium desktop)
+   Tiap elemen .glass dapat peta displacement sendiri: hanya area tepi (bezel)
+   yang membelokkan background, tengahnya tetap jernih — seperti kaca cembung iOS.
+   Safari/iOS tidak mendukung SVG di backdrop-filter, jadi di sana dipakai kaca CSS biasa.
+===================================================== */
+const lens = (() => {
+  const NS = 'http://www.w3.org/2000/svg', defs = $('#lensDefs'), maps = new Map();
+  let seq = 0;
+
+  function makeMap(w, h, r, bezel) {
+    const key = `${w}x${h}x${r}x${bezel}`;
+    if (maps.has(key)) return maps.get(key);
+    const sc = .5, cw = Math.max(2, Math.round(w * sc)), ch = Math.max(2, Math.round(h * sc));
+    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const g = cv.getContext('2d'), img = g.createImageData(cw, ch), px = img.data;
+    const hx = w / 2, hy = h / 2, ix = hx - r, iy = hy - r;
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+      const x = (i + .5) / sc - hx, y = (j + .5) / sc - hy;
+      const qx = Math.abs(x) - ix, qy = Math.abs(y) - iy;
+      const d = -(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r);   // jarak ke tepi (px, ≥0 di dalam)
+      let nx = 0, ny = 0;
+      if (d < bezel) {
+        if (qx > 0 && qy > 0) { const L = Math.hypot(qx, qy) || 1; nx = Math.sign(x) * qx / L; ny = Math.sign(y) * qy / L; }
+        else if (qx > qy) nx = Math.sign(x); else ny = Math.sign(y);
+        const t = 1 - Math.max(d, 0) / bezel, m = t * t * (3 - 2 * t);      // 1 di tepi → 0 di dalam
+        nx *= -m; ny *= -m;                                                  // ambil warna dari arah dalam
+      }
+      const k = (j * cw + i) * 4;
+      px[k] = 128 + nx * 127; px[k + 1] = 128 + ny * 127; px[k + 2] = 128; px[k + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const url = cv.toDataURL();
+    if (maps.size > 24) maps.delete(maps.keys().next().value);
+    maps.set(key, url);
+    return url;
+  }
+
+  function attach(el) {
+    if (!root.classList.contains('refract') || !defs || el._lens) return;
+    const id = 'lens' + (++seq);
+    const f = document.createElementNS(NS, 'filter');
+    f.setAttribute('id', id);
+    ['x', 'y'].forEach(a => f.setAttribute(a, '0'));
+    ['width', 'height'].forEach(a => f.setAttribute(a, '1'));
+    f.setAttribute('color-interpolation-filters', 'sRGB');
+    const im = document.createElementNS(NS, 'feImage');
+    im.setAttribute('preserveAspectRatio', 'none'); im.setAttribute('result', 'map');
+    const dm = document.createElementNS(NS, 'feDisplacementMap');
+    dm.setAttribute('in', 'SourceGraphic'); dm.setAttribute('in2', 'map');
+    dm.setAttribute('xChannelSelector', 'R'); dm.setAttribute('yChannelSelector', 'G');
+    f.append(im, dm); defs.append(f);
+    el._lens = true;
+    el.style.setProperty('--lens', `url(#${id})`);
+
+    let key = '', timer = 0;
+    const update = () => {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h) return;
+      let r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      r = Math.min(r, w / 2, h / 2);
+      const k = `${w}x${h}x${Math.round(r)}`;
+      if (k === key) return; key = k;
+      const bezel = Math.max(6, Math.min(r || 12, 22, h / 2.2));
+      im.setAttribute('href', makeMap(w, h, r, bezel));
+      dm.setAttribute('scale', Math.round(bezel * 1.9));
+    };
+    new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(update, 60); }).observe(el);
+    update();
+  }
+  return { attach };
 })();
 
 /* =====================================================
@@ -532,17 +673,6 @@ let bgVideo = null;
 /* =====================================================
    LIQUID CLICK EFFECT
 ===================================================== */
-const dispMap = $('#liquid feDisplacementMap');
-function pulseRefraction() {
-  if (!dispMap || !root.classList.contains('refract')) return;
-  const base = 22, peak = 62, t0 = performance.now(), dur = 850;
-  (function f(t) {
-    const k = clamp((t - t0) / dur, 0, 1);
-    dispMap.setAttribute('scale', (base + (peak - base) * Math.sin(Math.PI * k) * (1 - k * .25)).toFixed(1));
-    if (k < 1) requestAnimationFrame(f); else dispMap.setAttribute('scale', base);
-  })(t0);
-}
-
 function liquidClick(a, e) {
   const r = a.getBoundingClientRect();
   const kb = e.detail === 0;                         // klik dari keyboard
@@ -562,7 +692,6 @@ function liquidClick(a, e) {
     { transform: 'scale(.985,1.015)', borderRadius: '26px 22px 26px 22px', offset: .75 },
     { transform: 'scale(1,1)',        borderRadius: '24px' }
   ], { duration: 700, easing: 'cubic-bezier(.3,.7,.3,1)' });
-  pulseRefraction();
 }
 
 function onLink(e, a, l) {
@@ -588,7 +717,7 @@ function onLink(e, a, l) {
     a.style.setProperty('--glow', l.glow || 'rgba(255,255,255,.3)');
     a.setAttribute('aria-label', open ? `Buka ${l.label}` : `Salin ${l.label}`);
 
-    const ico = mk('span', 'ico'); ico.style.background = l.brand || 'rgba(255,255,255,.15)'; ico.innerHTML = ICON[l.icon] || '';
+    const ico = mk('span', 'ico'); ico.style.background = l.brand || 'rgba(255,255,255,.15)'; ico.innerHTML = ICON[l.icon] || ICON.link;
     const txt = mk('span', 'txt'); txt.append(mk('b', null, l.label), mk('small', null, l.sub || ''));
     const go  = mk('span', 'go');  go.innerHTML = open ? ICON.arrow : ICON.copy;
     a.append(ico, txt, go);
@@ -650,11 +779,11 @@ function onLink(e, a, l) {
 })();
 
 /* =====================================================
-   MUSIC PLAYER  (daftar lagu dari music.json)
+   MUSIC PLAYER  (dock ^ · tumpukan kartu · daftar lagu dari music.json)
 ===================================================== */
 const playerReady = (async function setupPlayer() {
   const M = CONFIG.music || {};
-  const box = $('#player');
+  const dock = $('#dock'), box = $('#player'), peek = $('#peek'), deck = $('#deck');
 
   // terima beberapa nama field supaya JSON-nya fleksibel
   const norm = t => t && ({
@@ -674,43 +803,146 @@ const playerReady = (async function setupPlayer() {
     } catch (err) { console.warn('music.json gagal dimuat:', err); }
   }
   if (!tracks.length) tracks = clean(M.fallback);
-  if (!tracks.length) { box.hidden = true; return { start() {} }; }
+  if (!tracks.length) { dock.hidden = true; return { start() {} }; }
 
-  const N = { enabled: true, every: 7000, stay: 4500, first: 900, ...M.notify };
+  const N = tracks.length;
   const audio = new Audio();
   audio.preload = 'metadata';
   audio.volume = clamp(M.volume ?? .6, 0, 1);
-  audio.loop = tracks.length === 1;
+  audio.loop = N === 1;
 
-  const seek = $('#seek'), cover = $('#cover');
-  let idx = 0, dragging = false, dragP = 0, raf = 0, errStreak = 0;
-  let started = false, hover = false, kbFocus = false, tHide = 0, tNext = 0;
+  let idx = 0, open = false, dragging = false, dragP = 0, raf = 0, errStreak = 0;
 
-  /* ---- banner: muncul tiap N.every ms, tampil N.stay ms ---- */
-  const held  = () => hover || kbFocus || dragging;          // ditahan saat di-hover / disentuh / di-drag
-  const open  = () => box.classList.add('show');
-  const close = () => {
-    if (held()) { tHide = setTimeout(close, 900); return; }
-    box.classList.remove('show');
-  };
-  const later = ms => { clearTimeout(tHide); tHide = setTimeout(close, ms); };
-  function cycle() {
-    clearTimeout(tNext);
-    open(); later(N.stay);
-    tNext = setTimeout(cycle, N.every);
+  /* ---------- buka / tutup: ^ → pil "pop" keluar ---------- */
+  function setOpen(v) {
+    open = v;
+    dock.classList.toggle('open', v);
+    document.body.classList.toggle('player-open', v);
+    peek.setAttribute('aria-expanded', v);
+    peek.setAttribute('aria-label', v ? 'Tutup pemutar musik' : 'Buka pemutar musik');
+    box.inert = !v;
   }
-  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
-  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; later(1600); } });
-  box.addEventListener('pointerdown', () => later(3500));     // sentuhan / klik memperpanjang tampil
-  box.addEventListener('focusin',  e => { kbFocus = e.target.matches(':focus-visible'); });
-  box.addEventListener('focusout', () => { kbFocus = false; later(1600); });
+  peek.addEventListener('click', () => setOpen(!open));
+  document.addEventListener('pointerdown', e => { if (open && !dock.contains(e.target)) setOpen(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && open) { setOpen(false); peek.focus(); } });
 
-  /* ---- progress ---- */
+  /* ---------- tumpukan kartu ---------- */
+  // slot: '0' depan · '1' berikutnya (mengintip di atas) · '-1' sebelumnya (mengintip di bawah) · 'h' tersembunyi di belakang
+  const SLOT = {
+    '0':  { t: 'none',                              z: 3, o: 1 },
+    '1':  { t: 'translateY(-7px) scale(.93,.9)',    z: 2, o: 1 },
+    '-1': { t: 'translateY(7px) scale(.93,.9)',     z: 2, o: 1 },
+    'h':  { t: 'translateY(0px) scale(.86)',        z: 1, o: 0 }
+  };
+  const slotOf = i => {
+    const d = (i - idx + N) % N, r = d <= N / 2 ? d : d - N;
+    return r === 0 ? '0' : r === 1 ? '1' : r === -1 ? '-1' : 'h';
+  };
+
+  const cards = tracks.map(t => {
+    const c = mk('div', 'card'); c.dataset.slot = 'h';
+    const cv = mk('div', 'cover'); cv.innerHTML = ICON.note;
+    const meta = mk('div', 'meta');
+    meta.append(mk('span', 'title', t.title || 'Tanpa judul'), mk('div', 'artist', t.artist || ''));
+    const eq = mk('span', 'eq'); eq.setAttribute('aria-hidden', 'true'); eq.innerHTML = '<i></i><i></i><i></i><i></i>';
+    const sk = mk('div', 'seek');
+    sk.setAttribute('role', 'slider'); sk.tabIndex = 0; sk.setAttribute('aria-label', 'Posisi lagu');
+    sk.setAttribute('aria-valuemin', 0); sk.setAttribute('aria-valuemax', 100); sk.setAttribute('aria-valuenow', 0);
+    sk.innerHTML = '<div class="rail"><div class="fill"></div></div>';
+    c.append(cv, meta, eq, sk);
+    c._cv = cv; c._cover = t.cover; c._seek = sk;
+    deck.append(c);
+    bindSeek(sk);
+    return c;
+  });
+
+  function showCover(c) {                               // cover dimuat saat kartu mulai terlihat
+    if (!c._cover || c._shown) return;
+    c._shown = true;
+    c._cv.style.backgroundImage = `url("${c._cover.replace(/"/g, '%22')}")`;
+    c._cv.classList.add('has-img');
+  }
+  function applySlots() {
+    cards.forEach((c, i) => {
+      const s = slotOf(i);
+      c.dataset.slot = s;
+      c.setAttribute('aria-hidden', s !== '0');
+      if (s !== 'h') showCover(c);
+    });
+  }
+
+  // kartu depan "loncat" ke atas (dir=+1) / bawah (dir=-1), lalu pindah ke belakang tumpukan
+  function fly(card, dir, y0) {
+    if (reduceMotion) { card.classList.remove('fly'); return; }
+    card.getAnimations().forEach(a => a.cancel());
+    const dest = SLOT[card.dataset.slot], hop = dir > 0 ? -34 : 34;
+    const a = card.animate([
+      { offset: 0,    transform: `translateY(${y0}px) scale(1)`,                 zIndex: 4, opacity: 1, easing: 'cubic-bezier(.2,.9,.3,1)' },
+      { offset: .36,  transform: `translateY(${hop}px) scale(1.07)`,              zIndex: 4, opacity: 1 },
+      { offset: .361, transform: `translateY(${hop}px) scale(1.07)`,              zIndex: 1, opacity: 1, easing: 'cubic-bezier(.3,1.25,.5,1)' },
+      { offset: 1,    transform: dest.t === 'none' ? 'translateY(0) scale(1)' : dest.t, zIndex: dest.z, opacity: dest.o }
+    ], { duration: 720 });
+    a.onfinish = a.oncancel = () => card.classList.remove('fly');
+  }
+
+  // dir: +1 berikutnya (swipe atas) · -1 sebelumnya (swipe bawah)
+  function go(dir, fromY = 0) {
+    if (N < 2) return;
+    const old = cards[idx];
+    old.classList.add('fly');                           // matikan transition CSS, animasi WAAPI yang pegang
+    load(idx + dir, true);
+    applySlots();
+    fly(old, dir, fromY);
+  }
+
+  /* ---------- swipe / wheel / keyboard pada tumpukan ---------- */
+  let sw = null;
+  const SPAN = 40;
+  deck.addEventListener('pointerdown', e => {
+    if (N < 2 || (e.button || 0) > 0 || e.target.closest('.seek')) return;
+    sw = { id: e.pointerId, y0: e.clientY, t0: performance.now(), dy: 0, moved: false, card: cards[idx] };
+    deck.setPointerCapture(e.pointerId);
+  });
+  deck.addEventListener('pointermove', e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    sw.dy = e.clientY - sw.y0;
+    if (!sw.moved) { if (Math.abs(sw.dy) < 5) return; sw.moved = true; sw.card.classList.add('drag'); }
+    const y = clamp(sw.dy * .6, -SPAN, SPAN);
+    sw.card.style.transform = `translateY(${y}px) scale(${1 + Math.abs(y) / SPAN * .04})`;
+  });
+  const endSwipe = (e, cancel) => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const { dy, t0, card, moved } = sw; sw = null;
+    if (!moved) return;
+    const v = Math.abs(dy) / Math.max(1, performance.now() - t0);
+    const commit = !cancel && (Math.abs(dy) > 34 || (v > .45 && Math.abs(dy) > 14));
+    const y = clamp(dy * .6, -SPAN, SPAN);
+    if (commit) { card.classList.add('fly'); card.classList.remove('drag'); card.style.transform = ''; go(dy < 0 ? 1 : -1, y); }
+    else { card.classList.remove('drag'); card.style.transform = ''; }   // balik ke posisi dengan spring
+  };
+  deck.addEventListener('pointerup', e => endSwipe(e, false));
+  deck.addEventListener('pointercancel', e => endSwipe(e, true));
+
+  let wheelLock = 0;
+  deck.addEventListener('wheel', e => {
+    e.preventDefault();
+    const now = performance.now();
+    if (N < 2 || now < wheelLock || Math.abs(e.deltaY) < 8) return;
+    wheelLock = now + 520;
+    go(e.deltaY < 0 ? 1 : -1);                          // scroll ke atas = loncat ke atas = berikutnya
+  }, { passive: false });
+  deck.addEventListener('keydown', e => {
+    if (e.target !== deck) return;
+    if (e.key === 'ArrowUp')   { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); go(-1); }
+  });
+
+  /* ---------- progress ---------- */
   function paint(forceP) {
-    const d = audio.duration;
+    const sk = cards[idx]._seek, d = audio.duration;
     const p = forceP ?? (d ? audio.currentTime / d : 0);
-    seek.style.setProperty('--p', (p * 100).toFixed(2) + '%');
-    seek.setAttribute('aria-valuenow', Math.round(p * 100));
+    sk.style.setProperty('--p', (p * 100).toFixed(2) + '%');
+    sk.setAttribute('aria-valuenow', Math.round(p * 100));
   }
   const loop = () => { if (!dragging) paint(); raf = audio.paused ? 0 : requestAnimationFrame(loop); };
 
@@ -730,31 +962,23 @@ const playerReady = (async function setupPlayer() {
       navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '', artist: t.artist || '', artwork: t.cover ? [{ src: t.cover }] : [] });
       navigator.mediaSession.setActionHandler('play',          () => audio.play());
       navigator.mediaSession.setActionHandler('pause',         () => audio.pause());
-      navigator.mediaSession.setActionHandler('previoustrack', () => load(idx - 1, true, true));
-      navigator.mediaSession.setActionHandler('nexttrack',     () => load(idx + 1, true, true));
+      navigator.mediaSession.setActionHandler('previoustrack', () => go(-1));
+      navigator.mediaSession.setActionHandler('nexttrack',     () => go(1));
     } catch {}
   }
 
-  // pop = true → ganti lagu memunculkan banner lagi (seperti notifikasi baru)
-  function load(i, autoplay, pop) {
-    idx = (i + tracks.length) % tracks.length;
-    const t = tracks[idx];
-    audio.src = t.src;
-    $('#title').textContent = t.title || 'Tanpa judul';
-    $('#artist').textContent = t.artist || '';
-    cover.style.backgroundImage = t.cover ? `url("${t.cover.replace(/"/g, '%22')}")` : '';
-    cover.classList.toggle('has-img', !!t.cover);
+  function load(i, autoplay) {
+    idx = (i + N) % N;
+    audio.src = tracks[idx].src;
     paint(0);
-    mediaSession(t);
+    mediaSession(tracks[idx]);
     if (autoplay) audio.play().catch(() => setUI(false));
-    if (pop && started && N.enabled) cycle();
   }
 
   const toggle = () => audio.paused ? audio.play().catch(() => {}) : audio.pause();
-
   $('#play').addEventListener('click', toggle);
-  $('#prev').addEventListener('click', () => (audio.currentTime > 4 ? (audio.currentTime = 0) : load(idx - 1, true, true)));
-  $('#next').addEventListener('click', () => load(idx + 1, true, true));
+  $('#prev').addEventListener('click', () => (audio.currentTime > 4 ? (audio.currentTime = 0) : go(-1)));
+  $('#next').addEventListener('click', () => go(1));
   $('#mute').addEventListener('click', () => { audio.muted = !audio.muted; if (!audio.muted && audio.volume === 0) audio.volume = .6; setVolUI(); });
 
   audio.addEventListener('play',  () => { setUI(true); if (!raf) raf = requestAnimationFrame(loop); });
@@ -762,43 +986,44 @@ const playerReady = (async function setupPlayer() {
   audio.addEventListener('playing', () => { errStreak = 0; });
   audio.addEventListener('loadedmetadata', () => paint());
   audio.addEventListener('timeupdate', () => { if (!dragging && audio.paused) paint(); });
-  audio.addEventListener('ended', () => load(idx + 1, true, true));
+  audio.addEventListener('ended', () => go(1));
   audio.addEventListener('error', () => {
     toast(`Gagal memuat "${tracks[idx].title || 'lagu'}"`);
     setUI(false);
-    if (tracks.length > 1 && ++errStreak < tracks.length) load(idx + 1, true, true);
+    if (N > 1 && ++errStreak < N) go(1);
   });
 
-  // seek: drag / tap / keyboard
-  const pFromEvent = e => { const r = seek.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); };
-  seek.addEventListener('pointerdown', e => {
-    dragging = true; seek.classList.add('seeking'); seek.setPointerCapture(e.pointerId);
-    dragP = pFromEvent(e); paint(dragP);
-  });
-  seek.addEventListener('pointermove', e => { if (dragging) { dragP = pFromEvent(e); paint(dragP); } });
-  const endDrag = () => {
-    if (!dragging) return;
-    dragging = false; seek.classList.remove('seeking');
-    if (audio.duration) audio.currentTime = dragP * audio.duration;
-    paint(); later(1600);
-  };
-  seek.addEventListener('pointerup', endDrag);
-  seek.addEventListener('pointercancel', endDrag);
-  seek.addEventListener('keydown', e => {
-    if (!audio.duration) return;
-    const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
-    if (step) { e.preventDefault(); audio.currentTime = clamp(audio.currentTime + step, 0, audio.duration); paint(); }
-    if (e.key === 'Home') { audio.currentTime = 0; paint(); }
-    if (e.key === 'End')  { audio.currentTime = audio.duration - .1; paint(); }
-  });
+  // seek: drag / tap / keyboard (aktif di kartu depan)
+  function bindSeek(seek) {
+    const pFromEvent = e => { const r = seek.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); };
+    seek.addEventListener('pointerdown', e => {
+      dragging = true; seek.classList.add('seeking'); seek.setPointerCapture(e.pointerId);
+      dragP = pFromEvent(e); paint(dragP);
+    });
+    seek.addEventListener('pointermove', e => { if (dragging) { dragP = pFromEvent(e); paint(dragP); } });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false; seek.classList.remove('seeking');
+      if (audio.duration) audio.currentTime = dragP * audio.duration;
+      paint();
+    };
+    seek.addEventListener('pointerup', endDrag);
+    seek.addEventListener('pointercancel', endDrag);
+    seek.addEventListener('keydown', e => {
+      if (!audio.duration) return;
+      const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
+      if (step) { e.preventDefault(); audio.currentTime = clamp(audio.currentTime + step, 0, audio.duration); paint(); }
+      if (e.key === 'Home') { audio.currentTime = 0; paint(); }
+      if (e.key === 'End')  { audio.currentTime = audio.duration - .1; paint(); }
+    });
+  }
 
   setVolUI();
-  load(0, false, false);
+  applySlots();
+  load(0, false);
 
   return {
     async start() {
-      started = true;
-      if (N.enabled) setTimeout(cycle, N.first); else open();
       if (!M.autoplay) return;
       try { await audio.play(); }
       catch {                                         // diblokir browser → mulai di interaksi pertama
@@ -853,6 +1078,20 @@ if (finePointer) {
   }, { passive: true });
 
 }
+/* iOS: kaca "menyala" di titik sentuhan selama ditekan */
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest && e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  g.classList.add('lit');
+  const off = () => { g.classList.remove('lit'); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); };
+  addEventListener('pointerup', off); addEventListener('pointercancel', off);
+}, { passive: true });
+
+/* pasang lensa refraksi ke semua kaca yang sudah ada */
+document.querySelectorAll('.glass').forEach(lens.attach);
 })();
 </script>
 </body>
