@@ -1,7 +1,5 @@
 # Liquid Glass Links
 
-**English** | [Bahasa Indonesia](README.id.md) | [한국어](README.ko.md)
-
 A single-file, zero-dependency link-in-bio landing page with an iOS-inspired Liquid Glass design. Edit one configuration object, deploy to any static host, and you are live.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
