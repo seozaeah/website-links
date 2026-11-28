@@ -131,17 +131,6 @@ a{color:inherit;text-decoration:none}
 .splash-hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));font-size:12px;color:var(--ink-3);letter-spacing:.04em}
 
 /* =====================================================
-   VISIT COUNTER
-===================================================== */
-.visits{
-  position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;z-index:5;
-  display:flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:999px;font-size:13px;font-weight:600;
-}
-.visits svg{width:17px;height:17px;opacity:.9;flex:none}
-.visits .num{font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.visits .lbl{color:var(--ink-3);font-weight:500}
-
-/* =====================================================
    LAYOUT + PROFILE
 ===================================================== */
 .stage{
@@ -369,13 +358,6 @@ body.player-open .toast-wrap{bottom:calc(100px + env(safe-area-inset-bottom))}
   <div class="splash-hint">musik akan diputar</div>
 </div>
 
-<!-- Total visit -->
-<div class="visits glass reveal" id="visits" style="--i:0" aria-live="polite">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-  <span class="num" id="visitNum">—</span>
-  <span class="lbl">kunjungan</span>
-</div>
-
 <main class="stage">
   <div class="col">
     <section class="profile reveal" id="profile" style="--i:0">
@@ -445,9 +427,6 @@ const CONFIG = {
   },
 
   splash: { enabled: true, text: 'klik untuk masuk' },
-
-  // Counter kunjungan pakai API gratis (abacus / counterapi). Ganti namespace dengan nama unik milikmu.
-  counter: { namespace: 'nataza-lp-2611', key: 'visits' },
 
   music: {
     autoplay: true,
@@ -750,55 +729,6 @@ function onLink(e, a, l) {
   const foot = $('#foot');
   foot.style.setProperty('--i', CONFIG.links.length + 1);
   foot.textContent = `© ${new Date().getFullYear()} ${CONFIG.name}`;
-})();
-
-/* =====================================================
-   VISIT COUNTER
-===================================================== */
-(async function visits() {
-  const num = $('#visitNum');
-  const fmt = new Intl.NumberFormat('id-ID');
-  const { namespace: ns, key } = CONFIG.counter;
-
-  const getJSON = async (url, ms = 6000) => {
-    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-    try {
-      const r = await fetch(url, { signal: c.signal, cache: 'no-store' });
-      if (!r.ok) throw new Error(r.status);
-      return await r.json();
-    } finally { clearTimeout(t); }
-  };
-
-  let counted = false;
-  try { counted = sessionStorage.getItem('lp:counted') === '1'; } catch {}
-
-  const providers = [
-    async () => (await getJSON(`https://abacus.jasoncameron.dev/${counted ? 'get' : 'hit'}/${ns}/${key}`)).value,
-    async () => (await getJSON(`https://api.counterapi.dev/v1/${ns}/${key}/${counted ? '' : 'up'}`)).count
-  ];
-
-  let total = null, local = false;
-  for (const p of providers) {
-    try { const n = Number(await p()); if (Number.isFinite(n)) { total = n; break; } } catch {}
-  }
-  if (total === null) {                               // API tidak terjangkau → hitungan lokal
-    local = true;
-    try {
-      total = Number(localStorage.getItem('lp:local')) || 0;
-      if (!counted) { total++; localStorage.setItem('lp:local', total); }
-    } catch { total = 1; }
-  }
-  try { sessionStorage.setItem('lp:counted', '1'); } catch {}
-
-  if (local) $('#visits').title = 'Hitungan lokal (server counter tidak terjangkau)';
-
-  if (reduceMotion) { num.textContent = fmt.format(total); return; }
-  const t0 = performance.now(), dur = 1500;
-  (function f(t) {
-    const k = clamp((t - t0) / dur, 0, 1);
-    num.textContent = fmt.format(Math.round(total * (1 - Math.pow(1 - k, 4))));
-    if (k < 1) requestAnimationFrame(f);
-  })(t0);
 })();
 
 /* =====================================================
